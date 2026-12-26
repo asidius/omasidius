@@ -41,3 +41,9 @@ fi
 sudo rm -f "$real/color.json"
 
 omarchy theme set omasidius
+
+# Matching dock and launcher icons, on a frosted shelf. Run this again after
+# installing a new app to give it a tile too.
+python3 "$src/icons/build.py"
+omarchy icons set omasidius
+omarchy dock background glassy

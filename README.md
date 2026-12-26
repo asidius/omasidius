@@ -20,6 +20,7 @@ Run the same line to update.
 | `hyprland.lua` | Rounded windows, gradient borders, shadow, blur, terminal glass |
 | `shell.toml` | Bar, menu, launcher, notifications, popups, lock screen |
 | `btop.theme` | btop |
+| `icons/` | Cream tile icon set for the dock and launcher |
 | `keyboard.rgb` | Keyboard backlight |
 | `backgrounds/` | Three wallpapers |
 | `fastfetch/` | fastfetch layout and art, installed to `~/.config/fastfetch/` |
@@ -35,3 +36,5 @@ cd /etc/chromium/policies && sudo rm managed && sudo mv omarchy-managed managed
 Settings in `~/.config/hypr/looknfeel.lua` override the theme.
 
 fastfetch stays when you switch themes. To undo: `mv ~/.config/fastfetch/config.jsonc.bak ~/.config/fastfetch/config.jsonc`, or delete `config.jsonc` if there is no backup.
+
+Icons also stay when you switch themes. Undo with `omarchy icons set papercraft` and `omarchy dock background auto`. Glyphs: Simple Icons (CC0), Material Design Icons (Apache 2.0).
