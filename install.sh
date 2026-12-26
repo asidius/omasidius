@@ -25,18 +25,19 @@ if [[ -f $ff/config.jsonc && ! -e $ff/config.jsonc.bak ]] && ! grep -q omasidius
 fi
 cp "$src"/fastfetch/{config.jsonc,omasidius.png} "$ff/"
 
-# Helium is not to be themed. Omarchy writes its browser colour as a policy in
-# Chromium's folder, which Helium also reads. Omarchy skips the folder once it
-# is gone, so this needs sudo once. Other policies in there are left alone.
+# Helium is not to be themed. It reads Chromium's policy folder, where Omarchy
+# writes the theme colour on every switch. Omarchy skips that folder when it is
+# a symlink, while the browser still follows it, so the other policies keep
+# working. Needs sudo once.
 policy=/etc/chromium/policies/managed
-if command -v helium-browser helium >/dev/null && [[ -d $policy ]]; then
-  if [[ -z $(find "$policy" -mindepth 1 ! -name color.json -print -quit) ]]; then
-    echo "Removing Omarchy's Chromium theme policy so Helium stays unthemed (sudo)"
-    sudo rm -f "$policy/color.json"
-    sudo rmdir "$policy"
-  else
-    echo "Warning: $policy has other policies, so Helium may still be themed" >&2
-  fi
+real=/etc/chromium/policies/omarchy-managed
+if [[ -d $policy && ! -L $policy ]]; then
+  echo "Stopping Omarchy from colouring Helium (sudo)"
+  sudo rm -f "$policy/color.json"
+  sudo rm -rf "$real"
+  sudo mv "$policy" "$real"
+  sudo ln -s "$real" "$policy"
 fi
+sudo rm -f "$real/color.json"
 
 omarchy theme set omasidius

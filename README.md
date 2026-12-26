@@ -24,7 +24,13 @@ Run the same line to update.
 | `backgrounds/` | Wallpaper |
 | `fastfetch/` | fastfetch layout and art, installed to `~/.config/fastfetch/` |
 
-Helium is not themed: `install.sh` removes `/etc/chromium/policies/managed` if it only holds Omarchy's colour. This also stops Chromium following theme colours. Undo with `sudo install -d -m 755 /etc/chromium/policies/managed`.
+Helium is not themed. `install.sh` moves `/etc/chromium/policies/managed` to `omarchy-managed`, links it back and removes the theme colour. Omarchy skips the link, so Chromium stops following theme colours too. Its other policies still apply. Reinstalling Chromium from Omarchy undoes this; run `install.sh` again.
+
+Undo:
+
+```bash
+cd /etc/chromium/policies && sudo rm managed && sudo mv omarchy-managed managed
+```
 
 Settings in `~/.config/hypr/looknfeel.lua` override the theme.
 
