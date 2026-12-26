@@ -46,8 +46,10 @@ def tile(inner):
 
 def glyph(key):
     box, path = GLYPHS[key]
-    return tile(f'<svg x="106" y="106" width="300" height="300" viewBox="{box}">'
-                f'<path fill="{INK}" d="{path}"/></svg>')
+    # Qt's SVG renderer skips nested <svg>, so place the path with a transform.
+    size = float(box.split()[2])
+    return tile(f'<g transform="translate(106 106) scale({300 / size})">'
+                f'<path fill="{INK}" d="{path}"/></g>')
 
 
 def desktop_icons():
