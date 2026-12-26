@@ -1,0 +1,106 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "auto",
+    "source": "~/.config/fastfetch/omasidius.png",
+    "width": 36,
+    "padding": {
+      "top": 1,
+      "left": 2,
+      "right": 4
+    }
+  },
+  "display": {
+    "separator": "  ",
+    "color": {
+      "output": "38;2;214;205;184"
+    },
+    "disableLinewrap": true
+  },
+  "modules": [
+    {
+      "type": "custom",
+      "format": "{#1;38;2;244;236;216}O M A S I D I U S{#0}{#38;2;111;106;94}   33 1/3 RPM"
+    },
+    {
+      "type": "custom",
+      "format": "{#38;2;111;106;94}\u2500\u2500 SIDE A \u2500 system \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+    },
+    {
+      "type": "os",
+      "key": "A1  os      ",
+      "keyColor": "38;2;234;223;196"
+    },
+    {
+      "type": "kernel",
+      "key": "A2  kernel  ",
+      "keyColor": "38;2;234;223;196"
+    },
+    {
+      "type": "wm",
+      "key": "A3  wm      ",
+      "keyColor": "38;2;234;223;196"
+    },
+    {
+      "type": "shell",
+      "key": "A4  shell   ",
+      "keyColor": "38;2;234;223;196"
+    },
+    {
+      "type": "terminal",
+      "key": "A5  term    ",
+      "keyColor": "38;2;234;223;196"
+    },
+    {
+      "type": "packages",
+      "key": "A6  pkgs    ",
+      "keyColor": "38;2;234;223;196"
+    },
+    {
+      "type": "custom",
+      "format": "{#38;2;111;106;94}\u2500\u2500 SIDE B \u2500 hardware \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+    },
+    {
+      "type": "cpu",
+      "key": "B1  cpu     ",
+      "keyColor": "38;2;234;223;196"
+    },
+    {
+      "type": "gpu",
+      "key": "B2  gpu     ",
+      "keyColor": "38;2;234;223;196",
+      "format": "{name}"
+    },
+    {
+      "type": "memory",
+      "key": "B3  memory  ",
+      "keyColor": "38;2;234;223;196"
+    },
+    {
+      "type": "disk",
+      "key": "B4  disk    ",
+      "keyColor": "38;2;234;223;196",
+      "folders": "/"
+    },
+    {
+      "type": "display",
+      "key": "B5  display ",
+      "keyColor": "38;2;234;223;196",
+      "compactType": "original-with-refresh-rate"
+    },
+    {
+      "type": "uptime",
+      "key": "B6  uptime  ",
+      "keyColor": "38;2;234;223;196"
+    },
+    {
+      "type": "custom",
+      "format": "{#38;2;111;106;94}\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+    },
+    {
+      "type": "colors",
+      "symbol": "circle",
+      "paddingLeft": 0
+    }
+  ]
+}

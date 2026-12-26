@@ -12,7 +12,7 @@ hl.config({
     col = { active_border = sleeve, inactive_border = groove },
   },
   decoration = {
-    rounding = 14,
+    rounding = 6,
     shadow = { enabled = true, range = 28, render_power = 3, color = "rgba(000000aa)" },
     blur = {
       enabled = true,
@@ -32,7 +32,7 @@ hl.config({
       text_color = "rgb(0b0b0a)",
       text_color_inactive = "rgb(d6cdb8)",
       col = { active = "rgb(eadfc4)", inactive = "rgb(1a1916)" },
-      gradient_rounding = 8,
+      gradient_rounding = 4,
     },
   },
 })

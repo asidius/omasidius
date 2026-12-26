@@ -22,5 +22,8 @@ Run the same line to update.
 | `btop.theme` | btop |
 | `keyboard.rgb` | Keyboard backlight |
 | `backgrounds/` | Wallpaper |
+| `fastfetch/` | fastfetch layout and art, installed to `~/.config/fastfetch/` |
 
 Helium is not themed. Settings in `~/.config/hypr/looknfeel.lua` override the theme.
+
+fastfetch stays when you switch themes. To undo: `mv ~/.config/fastfetch/config.jsonc.bak ~/.config/fastfetch/config.jsonc`, or delete `config.jsonc` if there is no backup.
