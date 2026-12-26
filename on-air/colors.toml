@@ -30,5 +30,5 @@ bright_cyan = "#b0cfc7"
 bright_blue = "#afc0d4"
 bright_magenta = "#d6adc0"
 
-hyprland_active_border = "rgba(8fca5cff)"
+hyprland_active_border = "rgba(8fca5ccc)"
 hyprland_inactive_border = "rgba(2b2a26cc)"

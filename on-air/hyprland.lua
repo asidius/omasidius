@@ -1,7 +1,7 @@
 -- Omasidius On Air: vinyl black, cream print, green means live.
 -- Your ~/.config/hypr/looknfeel.lua loads after this and wins.
 
-local sleeve = "rgba(8fca5cff)"
+local sleeve = "rgba(8fca5ccc)"
 local groove = "rgba(2b2a26cc)"
 
 hl.config({
@@ -16,9 +16,9 @@ hl.config({
     -- The shadow is the glow: green on the focused window, dark on the rest.
     shadow = {
       enabled = true,
-      range = 12,
+      range = 5,
       render_power = 3,
-      color = "rgba(8fca5c4d)",
+      color = "rgba(8fca5c22)",
       color_inactive = "rgba(00000088)",
     },
     blur = {

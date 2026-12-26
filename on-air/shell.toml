@@ -20,8 +20,8 @@ size-vertical    = 32
 # Shared Hyprland-derived border tokens. Surface sections reference these so
 # lock, notifications, popups, and menu-style cards stay aligned with the
 # current Hyprland active-border gradient.
-active-border            = "rgba(8fca5cff)"
-active-border-foreground = "rgba(8fca5cff)"
+active-border            = "rgba(8fca5ccc)"
+active-border-foreground = "rgba(8fca5ccc)"
 
 [controls]
 # Shared state tokens for interactive control chrome (buttons, dropdowns,
