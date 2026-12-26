@@ -33,6 +33,10 @@ RULES = [
     (r"terminal|^foot$|kitty|ghostty|alacritty|wezterm|konsole", "terminal"),
     (r"omarchy-agent|herdr", "robot"),
 ]
+# Generic names whose art lives in system themes we don't search. Used only when
+# the app has no icon of its own; anything unlisted gets the settings glyph.
+FALLBACK = {"text-editor": "document", "document-print-preview": "document", "printer": "document",
+            "map-globe": "web", "drive-removable-media": "folder", "security-medium": "lock"}
 ALWAYS = ["steam", "vesktop", "discord", "omarchy-discord", "epic-games-launcher", "folio",
           "org.gnome.Nautilus", "web-browser", "foot", "kitty", "com.mitchellh.ghostty",
           "Alacritty", "omarchy-terminal", "omarchy-agent"]
@@ -106,19 +110,13 @@ def greyscale(source):
 def main():
     shutil.rmtree(OUT, ignore_errors=True)
     OUT.mkdir(parents=True)
-    skipped = []
     for name in sorted(desktop_icons() | set(ALWAYS)):
         key = next((k for pattern, k in RULES if re.search(pattern, name, re.I)), None)
         svg = glyph(key) if key else None
         if svg is None:
             source = find_original(name)
-            svg = greyscale(source) if source else None
-        if svg:
-            (OUT / f"{name}.svg").write_text(svg)
-        else:
-            skipped.append(name)
-    if skipped:
-        print("No icon found for:", ", ".join(skipped), file=sys.stderr)
+            svg = (greyscale(source) if source else None) or glyph(FALLBACK.get(name, "settings"))
+        (OUT / f"{name}.svg").write_text(svg)
 
 
 if __name__ == "__main__":
