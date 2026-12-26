@@ -24,6 +24,8 @@ Run the same line to update.
 | `backgrounds/` | Wallpaper |
 | `fastfetch/` | fastfetch layout and art, installed to `~/.config/fastfetch/` |
 
-Helium is not themed. Settings in `~/.config/hypr/looknfeel.lua` override the theme.
+Helium is not themed: `install.sh` removes `/etc/chromium/policies/managed` if it only holds Omarchy's colour. This also stops Chromium following theme colours. Undo with `sudo install -d -m 755 /etc/chromium/policies/managed`.
+
+Settings in `~/.config/hypr/looknfeel.lua` override the theme.
 
 fastfetch stays when you switch themes. To undo: `mv ~/.config/fastfetch/config.jsonc.bak ~/.config/fastfetch/config.jsonc`, or delete `config.jsonc` if there is no backup.
