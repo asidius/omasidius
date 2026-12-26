@@ -22,7 +22,7 @@ Run the same line to update.
 | `btop.theme` | btop |
 | `icons/` | Cream tile icon set for the dock and launcher |
 | `keyboard.rgb` | Keyboard backlight |
-| `backgrounds/` | Three wallpapers |
+| `backgrounds/` | Six wallpapers |
 | `fastfetch/` | fastfetch layout and art, installed to `~/.config/fastfetch/` |
 
 Helium is not themed. `install.sh` moves `/etc/chromium/policies/managed` to `omarchy-managed`, links it back and removes the theme colour. Omarchy skips the link, so Chromium stops following theme colours too. Its other policies still apply. Reinstalling Chromium from Omarchy undoes this; run `install.sh` again.
