@@ -12,6 +12,16 @@ Run the same line to update.
 
 `omarchy theme install` also works, but Omarchy ignores `hyprland.lua` from cloned themes, so you get colours only.
 
+## On Air
+
+Green variant: glowing focused window, green borders and keyboard backlight, round black dock icons, ringed fastfetch portrait.
+
+```bash
+~/omasidius/install.sh on-air
+```
+
+After that, switch between `Omasidius` and `Omasidius On Air` in the theme picker. A hook (`~/.config/omarchy/hooks/theme-set.d/omasidius`) switches the icons and fastfetch art with it. Remove the hook if you undo the icons or fastfetch below.
+
 ## Includes
 
 | File | Covers |

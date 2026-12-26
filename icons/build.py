@@ -9,8 +9,10 @@ from pathlib import Path
 
 HOME = Path.home()
 HERE = Path(__file__).resolve().parent
-OUT = HOME / ".config/omarchy/icons/omasidius"
-CREAM, INK = "#eadfc4", "#0b0b0a"
+# "on-air" draws round black badges with cream glyphs instead of cream tiles.
+BADGE = sys.argv[1:] == ["on-air"]
+OUT = HOME / ".config/omarchy/icons" / ("omasidius-on-air" if BADGE else "omasidius")
+CREAM, INK, RING = "#eadfc4", "#0b0b0a", "#55524a"
 GLYPHS = json.loads((HERE / "glyphs.json").read_text())
 
 # First match wins, tested against the desktop entry's Icon= name.
@@ -37,11 +39,14 @@ ALWAYS = ["steam", "vesktop", "discord", "omarchy-discord", "epic-games-launcher
 
 
 def tile(inner):
+    if BADGE:
+        shape = f'<circle cx="256" cy="256" r="232" fill="{INK}" stroke="{RING}" stroke-width="18"/>'
+    else:
+        shape = (f'<rect x="24" y="24" width="464" height="464" rx="64" fill="{CREAM}"/>'
+                 f'<rect x="44" y="44" width="424" height="424" rx="46" fill="none" stroke="{INK}" stroke-width="10"/>')
     return ('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
             'width="512" height="512" viewBox="0 0 512 512">'
-            f'<rect x="24" y="24" width="464" height="464" rx="64" fill="{CREAM}"/>'
-            f'<rect x="44" y="44" width="424" height="424" rx="46" fill="none" stroke="{INK}" stroke-width="10"/>'
-            f"{inner}</svg>\n")
+            f"{shape}{inner}</svg>\n")
 
 
 def glyph(key):
@@ -49,7 +54,7 @@ def glyph(key):
     # Qt's SVG renderer skips nested <svg>, so place the path with a transform.
     size = float(box.split()[2])
     return tile(f'<g transform="translate(106 106) scale({300 / size})">'
-                f'<path fill="{INK}" d="{path}"/></g>')
+                f'<path fill="{CREAM if BADGE else INK}" d="{path}"/></g>')
 
 
 def desktop_icons():
@@ -94,7 +99,8 @@ def greyscale(source):
     if run.returncode or not run.stdout:
         return None
     data = base64.b64encode(run.stdout).decode()
-    return tile(f'<image x="96" y="96" width="320" height="320" xlink:href="data:image/png;base64,{data}"/>')
+    inset, side = (116, 280) if BADGE else (96, 320)
+    return tile(f'<image x="{inset}" y="{inset}" width="{side}" height="{side}" xlink:href="data:image/png;base64,{data}"/>')
 
 
 def main():

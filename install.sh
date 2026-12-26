@@ -4,9 +4,17 @@
 set -euo pipefail
 
 src=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-dest="$HOME/.config/omarchy/themes/omasidius"
+themes="$HOME/.config/omarchy/themes"
+dest="$themes/omasidius"
+onair="$themes/omasidius-on-air"
 
-if [[ $src == "$dest" ]]; then
+# "install.sh on-air" switches to the green variant. Without an argument, the
+# variant you are already on is kept.
+current=$(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null || true)
+theme=omasidius
+[[ ${1:-} == on-air || ( -z ${1:-} && $current == omasidius-on-air ) ]] && theme=omasidius-on-air
+
+if [[ $src == "$dest" || $src == "$onair" ]]; then
   echo "Run this from a separate clone, not from $dest" >&2
   exit 1
 fi
@@ -14,7 +22,13 @@ fi
 rm -rf "$dest"
 mkdir -p "$dest"
 cp -r "$src"/{backgrounds,colors.toml,hyprland.lua,shell.toml,btop.theme,keyboard.rgb} "$dest/"
+cp "$src/fastfetch/omasidius.png" "$dest/"
 [[ -f $src/preview.png ]] && cp "$src/preview.png" "$dest/"
+
+# On Air is the same theme with the files in on-air/ laid over it.
+rm -rf "$onair"
+cp -r "$dest" "$onair"
+cp "$src"/on-air/* "$onair/"
 
 # fastfetch is not part of Omarchy's theme system, so it goes in your config.
 # A config you already had is kept once as config.jsonc.bak.
@@ -40,10 +54,15 @@ if [[ -d $policy && ! -L $policy ]]; then
 fi
 sudo rm -f "$real/color.json"
 
-omarchy theme set omasidius
+# Icon sets and fastfetch art don't follow themes, so a hook switches them.
+hooks="$HOME/.config/omarchy/hooks/theme-set.d"
+mkdir -p "$hooks"
+cp "$src/hooks/omasidius" "$hooks/omasidius"
 
 # Matching dock and launcher icons, on a frosted shelf. Run this again after
-# installing a new app to give it a tile too.
+# installing a new app to give it an icon too.
 python3 "$src/icons/build.py"
-omarchy icons set omasidius
+python3 "$src/icons/build.py" on-air
+omarchy theme set "$theme"
+omarchy icons set "$theme"
 omarchy dock background glassy

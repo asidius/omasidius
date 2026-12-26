@@ -1,0 +1,9 @@
+#!/bin/bash
+# Omarchy runs this after a theme switch with the theme's folder name. It keeps
+# the icon set and fastfetch art in step with the Omasidius variant.
+case ${1:-} in
+  omasidius | omasidius-on-air)
+    cp "$HOME/.config/omarchy/themes/$1/omasidius.png" "$HOME/.config/fastfetch/omasidius.png"
+    omarchy icons set "$1"
+    ;;
+esac
