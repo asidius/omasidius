@@ -56,28 +56,29 @@ def steam(x,y,h=190,w=34,strength=85,seed=3):
         return f
     return make
 
-def rain(keep,n=(220,50),seed=7,only=None,minus=None,also=None):
+def rain(girl,n=(220,50),seed=7):
+    """Straight-down rain on the window pane, behind everything in front of it."""
     def make(base):
         H,W=base.shape[:2]; rng=np.random.default_rng(seed); S=H+200
-        kp=poly((H,W),only,4)
-        for cut in (minus,also):
-            if cut: kp=cv2.subtract(kp,poly((H,W),cut,4))
-        def layer(n,k,l,v): return [(rng.uniform(0,W+200),rng.uniform(0,S),int(rng.integers(*k)),rng.uniform(*l),int(rng.integers(*v))) for _ in range(n)]
+        # foreground.png is white over the lamp, its arm, the plant and the cat
+        front=cv2.imread(f'{HERE}/foreground.png',cv2.IMREAD_GRAYSCALE)
+        front=cv2.max(front,poly((H,W),girl))
+        front=cv2.dilate(front,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(9,9)))
+        kp=cv2.GaussianBlur(cv2.subtract(poly((H,W),PANE),front),(0,0),1)
+        def layer(n,k,l,v): return [(rng.uniform(0,W),rng.uniform(0,S),int(rng.integers(*k)),rng.uniform(*l),int(rng.integers(*v))) for _ in range(n)]
         layers=((layer(n[0],(8,11),(18,34),(30,60)),1),(layer(n[1],(13,17),(45,75),(55,95)),2))
         def f(img,t,p):
             m=np.zeros((H,W),np.uint8)
             for drops,th in layers:
                 for x,y,k,l,v in drops:
-                    yy=(y+S*k*t/LOOP)%S-100; xx=(x-.1*yy)%(W+200)-100
-                    cv2.line(m,(int(xx*4),int(yy*4)),(int((xx-.1*l)*4),int((yy+l)*4)),v,th,cv2.LINE_AA,2)
+                    yy=(y+S*k*t/LOOP)%S-100
+                    cv2.line(m,(int(x*4),int(yy*4)),(int(x*4),int((yy+l)*4)),v,th,cv2.LINE_AA,2)
             cv2.add(img,tint(cv2.multiply(m,kp,scale=1/255),(195,210,218),p),dst=img)
         return f
     return make
 
-# Rain falls only on the dark pane: around the lamp, the cat and the girl.
-PANE=[(490,0),(1728,0),(1728,918),(1130,918),(1085,885),(1040,860),(975,848),(920,836),(862,822),(840,795),(818,772),(842,748),(838,705),(820,655),(795,672),(770,702),(725,705),(702,685),(692,660),(650,652),(605,655),(575,632),(525,665),(515,710),(490,712)]
-# the lamp's outline, traced on the art
-LAMP=[(490,0),(680,0),(705,35),(752,95),(752,120),(712,135),(735,165),(770,205),(850,232),(930,250),(955,275),(975,330),(978,352),(940,375),(880,400),(780,445),(660,475),(570,475),(540,440),(518,385),(522,355),(600,275),(645,190),(640,145),(540,195),(490,215)]
+# Rain falls only on the window pane.
+PANE=[(490,0),(1728,0),(1728,915),(490,915)]
 GIRLS={
  '1-study-cat-ears':[(1025,215),(1130,240),(1195,262),(1240,232),(1320,205),(1375,212),(1490,96),(1528,165),(1550,270),(1580,300),(1630,228),(1670,265),(1625,300),(1670,310),(1705,375),(1760,440),(1780,500),(1780,960),(1130,960),(1080,930),(1030,890),(1055,830),(1095,780),(1005,780),(1070,720),(1080,650),(1055,600),(1058,545),(1020,550),(1000,525),(1040,470),(1010,425),(1020,400),(1075,400),(1085,380),(1055,330)],
  '2-study-ponytail':[(1475,235),(1520,190),(1580,172),(1650,200),(1700,260),(1745,340),(1765,400),(1760,470),(1720,520),(1670,560),(1645,610),(1670,645),(1725,670),(1760,710),(1780,730),(1780,960),(1310,960),(1260,900),(1205,865),(1192,835),(1208,790),(1240,775),(1228,740),(1242,690),(1185,630),(1140,635),(1085,620),(1078,560),(1110,470),(1160,400),(1195,385),(1245,315),(1330,287),(1400,275),(1475,282)],
@@ -86,7 +87,7 @@ GIRLS={
 STEAMING=('1-study-cat-ears','3-study-beanie')
 
 SCENES={name:[
-    rain([],n=(520,130),only=PANE,minus=girl,also=LAMP),
+    rain(girl,n=(520,130)),
     glow((765,400),(190,70),PALE,.3,.1,2),
     glow((35,960),(60,170),(110,115,115),.25,.12,5),
     *([steam(1060,1050,h=150,w=20,strength=70)] if name in STEAMING else [])]
