@@ -1,0 +1,14 @@
+{
+  "controlStyles[0].target": "Rectangle#BackgroundFill",
+  "controlStyles[0].styles[0]": "Fill=#EB0B0B0A",
+  "controlStyles[1].target": "Rectangle#BackgroundStroke",
+  "controlStyles[1].styles[0]": "Visibility=Collapsed",
+  "controlStyles[2].target": "TextBlock#TimeInnerTextBlock",
+  "controlStyles[2].styles[0]": "Foreground=#D6CDB8",
+  "controlStyles[2].styles[1]": "FontFamily=Cascadia Mono",
+  "controlStyles[2].styles[2]": "FontSize=12",
+  "controlStyles[3].target": "TextBlock#DateInnerTextBlock",
+  "controlStyles[3].styles[0]": "Foreground=#D6CDB8",
+  "controlStyles[3].styles[1]": "FontFamily=Cascadia Mono",
+  "controlStyles[3].styles[2]": "FontSize=12"
+}
