@@ -22,7 +22,7 @@
   "styleConstants[19]": "AccentColor=#EADFC4",
   "styleConstants[20]": "AccentColorLight=#F4ECD8",
   "styleConstants[21]": "AccentColorDark=#A69F8E",
-  "styleConstants[22]": "PaletteOffsetY=300",
-  "styleConstants[23]": "SearchOffsetY=130",
+  "styleConstants[22]": "PaletteOffsetY=470",
+  "styleConstants[23]": "SearchOffsetY=0",
   "styleConstants[24]": "SearchWidth=600"
 }
