@@ -30,4 +30,4 @@ For a flat app list, not folders:
 Advanced tab, Mod settings: paste `notification-center-styler.json` and save.
 
 ## Windows settings
-Personalisation > Taskbar: Search hidden, Task view off, alignment left.
+Personalisation > Taskbar: Search hidden, Task view off, alignment centre.
