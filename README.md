@@ -1,43 +1,97 @@
-# Omasidius
+<div align="center">
 
-Vintage record sleeve theme for Omarchy 4: pressed-vinyl black, cream print, smoked glass. Comes in two variants.
+# OMASIDIUS
 
-| Omasidius | Omasidius On Air |
-|---|---|
-| ![Omasidius](preview.png) | ![Omasidius On Air](on-air/preview.png) |
-| Cream borders, cream dock tiles | Green borders with a faint glow, round black dock badges |
+**A record sleeve for your desktop.** Pressed-vinyl black, cream print, smoked glass, rain on the window.
 
-*Previews are mockups.*
+For [Omarchy 4](https://omarchy.org)
 
-## Install
+<img src="fastfetch/omasidius.gif" width="320" alt="Animated fastfetch art">
+
+</div>
+
+## Drop the needle
 
 ```bash
 rm -rf ~/omasidius && git clone https://github.com/asidius/omasidius ~/omasidius && ~/omasidius/install.sh
 ```
 
-Add `on-air` to the end for the green variant. It asks for your sudo password (see [Helium](#helium)).
+It asks for your sudo password once, to keep [Helium unthemed](#helium). Run the same line any time to update.
 
-- **Update:** run the same line. You stay on your current variant.
-- **Switch:** pick `Omasidius` or `Omasidius On Air` in the theme picker. Icons and fastfetch art follow.
-- **New apps:** run `~/omasidius/install.sh` again to give them icons.
+## Pick your side
 
-`omarchy theme install` is not supported: it skips `hyprland.lua`, the icons, fastfetch and the hook.
+| Side A: **Omasidius** | Side B: **On Air** |
+|---|---|
+| ![Omasidius](preview.png) | ![Omasidius On Air](on-air/preview.png) |
+| Cream borders, cream dock tiles | Green borders, faint glow, round black dock badges |
+| `~/omasidius/install.sh` | `~/omasidius/install.sh on-air` |
 
-## What you get
+Already installed? Switch in the theme picker. Icons and fastfetch art follow. *Previews are mockups.*
 
-| Part | Both variants | On Air changes |
+## Tracklist: the wallpapers
+
+All three loop: rain outside, lamp flicker, steam off the mug.
+
+| 1. Cat ears | 2. Ponytail | 3. Beanie |
 |---|---|---|
-| Windows | 6px rounding, blur, shadow, terminal glass | Green border and faint glow |
-| Bar, menus, notifications, lock screen | Smoked black, cream selection | Green borders |
-| Dock and launcher icons | Matching set for every app | Round black badges |
-| fastfetch | Record sleeve layout with art | Full figure over a pulsing green ring |
-| Keyboard backlight | Cream | Green |
-| Terminals, editors, btop, boot and login | Cream and ink palette | Green window border colour |
-| Wallpapers | Three, all animated | Same |
+| ![Cat ears](backgrounds/1-study-cat-ears.jpg) | ![Ponytail](backgrounds/2-study-ponytail.jpg) | ![Beanie](backgrounds/3-study-beanie.jpg) |
 
-Apps whose launcher entry points straight at an image file keep their own icon.
+## Controls
 
-In kitty the fastfetch art is animated. Running `fastfetch` there clears the screen and scrollback first. For the still picture, set `"type": "auto"` and the `.png` in `~/.config/fastfetch/config.jsonc`.
+| I want to | Do this |
+|---|---|
+| Next wallpaper | `omarchy theme bg next` |
+| Switch to Side A | `omarchy theme set omasidius` |
+| Switch to Side B | `omarchy theme set omasidius-on-air` |
+| See the sleeve notes | `fastfetch` |
+| Icons for newly installed apps | `~/omasidius/install.sh` |
+
+## In the sleeve
+
+| Part | What it gets |
+|---|---|
+| Windows | 6px rounding, blur, shadow, terminal glass |
+| Bar, menus, notifications, lock screen | Smoked black |
+| Dock and launcher | A matching icon set |
+| Terminals, editors, btop, boot and login | Cream and ink palette |
+| Keyboard backlight | Cream, or green on Side B |
+| fastfetch | Record sleeve layout, animated in kitty |
+
+## Skips and scratches
+
+<details>
+<summary><b>I want the wallpapers to hold still</b></summary>
+
+```bash
+mkdir -p ~/.config/owe && printf '[loops]\nmode = "off"\n' > ~/.config/owe/loops.toml && owe reload-config
+```
+
+Delete `~/.config/owe/loops.toml` and run `owe reload-config` to resume. Depends on your OWE version supporting this file.
+</details>
+
+<details>
+<summary><b>fastfetch clears my terminal, or I want a still picture</b></summary>
+
+The animated art clears the screen and scrollback in kitty. In `~/.config/fastfetch/config.jsonc`, set `"type": "auto"` and change `omasidius.gif` to `omasidius.png`. Do the same if another terminal shows the wrong logo. The installer resets this on update.
+</details>
+
+<details>
+<summary><b>An app still has its old icon</b></summary>
+
+Run the installer again. Apps whose launcher points straight at an image file keep their own icon.
+</details>
+
+<details>
+<summary><b>My window settings ignore the theme</b></summary>
+
+`~/.config/hypr/looknfeel.lua` overrides the theme.
+</details>
+
+<details>
+<summary><b><code>omarchy theme install</code></b></summary>
+
+Not supported. It skips `hyprland.lua`, the icons, fastfetch and the hook. Use the install line above.
+</details>
 
 ## Where files go
 
@@ -49,15 +103,13 @@ In kitty the fastfetch art is animated. Running `fastfetch` there clears the scr
 | `fastfetch/` | `~/.config/fastfetch/` |
 | `hooks/omasidius` | `~/.config/omarchy/hooks/theme-set.d/` |
 
-Settings in `~/.config/hypr/looknfeel.lua` override the theme.
-
 ## Helium
 
 Helium is not themed. `install.sh` moves `/etc/chromium/policies/managed` to `omarchy-managed`, links it back and removes the theme colour. Omarchy skips the link, so Chromium stops following theme colours too. Other policies still apply. Reinstalling Chromium from Omarchy undoes this; run `install.sh` again.
 
-## Undo
+## Eject
 
-Icons, fastfetch and the hook stay when you switch to another theme.
+Icons, fastfetch and the hook stay when you switch themes. To remove them:
 
 ```bash
 # hook
