@@ -30,12 +30,14 @@ Add `on-air` to the end for the green variant. It asks for your sudo password (s
 | Windows | 6px rounding, blur, shadow, terminal glass | Green border and faint glow |
 | Bar, menus, notifications, lock screen | Smoked black, cream selection | Green borders |
 | Dock and launcher icons | Matching set for every app | Round black badges |
-| fastfetch | Record sleeve layout with art | Full figure over a thin green ring |
+| fastfetch | Record sleeve layout with art | Full figure over a pulsing green ring |
 | Keyboard backlight | Cream | Green |
 | Terminals, editors, btop, boot and login | Cream and ink palette | Green window border colour |
-| Wallpapers | Five, all animated | Same |
+| Wallpapers | Two, both animated | Same |
 
 Apps whose launcher entry points straight at an image file keep their own icon.
+
+In kitty the fastfetch art is animated. Running `fastfetch` there clears the screen and scrollback first. For the still picture, set `"type": "auto"` and the `.png` in `~/.config/fastfetch/config.jsonc`.
 
 ## Where files go
 

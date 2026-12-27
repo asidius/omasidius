@@ -117,30 +117,9 @@ def thump(c,r,beats=16,amt=.045,phase=0.0):
         return f
     return make
 
-def rain(keep,n=(220,50),seed=7,only=None,minus=None):
-    def make(base):
-        H,W=base.shape[:2]; rng=np.random.default_rng(seed); S=H+200
-        kp=cv2.bitwise_not(poly((H,W),keep,5)) if keep else None
-        if only: kp=poly((H,W),only,4)
-        if minus: kp=cv2.subtract(kp,poly((H,W),minus,4))
-        def layer(n,k,l,v): return [(rng.uniform(0,W+200),rng.uniform(0,S),int(rng.integers(*k)),rng.uniform(*l),int(rng.integers(*v))) for _ in range(n)]
-        layers=((layer(n[0],(8,11),(18,34),(30,60)),1),(layer(n[1],(13,17),(45,75),(55,95)),2))
-        def f(img,t,p):
-            m=np.zeros((H,W),np.uint8)
-            for drops,th in layers:
-                for x,y,k,l,v in drops:
-                    yy=(y+S*k*t/LOOP)%S-100; xx=(x-.1*yy)%(W+200)-100
-                    cv2.line(m,(int(xx*4),int(yy*4)),(int((xx-.1*l)*4),int((yy+l)*4)),v,th,cv2.LINE_AA,2)
-            cv2.add(img,tint(cv2.multiply(m,kp,scale=1/255),(195,210,218),p),dst=img)
-        return f
-    return make
-
 def rect(x0,y0,x1,y1): return [(x0,y0),(x1,y0),(x1,y1),(x0,y1)]
 
 SCENES={
- '3-hifi-collage':[
-    *[thump(c,r,phase=ph) for c,r,ph in (((470,440),125,0),((2122,412),125,0),((462,1167),130,.5),((2122,1172),130,.5),((848,575),55,.25))],
-    *[sheen(c,a,ang) for c,a,ang in (((1590,135),(108,55),8),((1545,1215),(140,72),10),((772,708),(122,55),14),((1885,790),(130,66),-20),((1815,490),(90,92),0),((525,35),(55,55),0))]],
  '7-rooftop-walkman':[
     twinkle(rect(0,0,2560,330),thresh=65,groups=8,boost=220,dim=110,exclude=rect(780,40,1010,330)),
     twinkle(rect(1530,400,2570,700),thresh=110,groups=7,seed=2),
@@ -153,13 +132,6 @@ SCENES={
     *[glow(c,(22,42),(40,110,215),.6,.35,cyc) for c,cyc in (((1830,745),3),((1893,765),4),((1938,792),5),((1986,785),3),((2047,755),4))],
     glow((498,372),(55,12),(60,90,120),.35,.15,3)],
 }
-
-# rain falls only on the dark pane: around the lamp, the cat and the girl
-SCENES['9-study-desk']=[
-    rain([],n=(520,130),only=[(490,0),(1750,0),(1750,185),(1600,172),(1495,235),(1470,290),(1350,285),(1245,325),(1180,420),(1085,560),(1100,645),(1190,660),(1240,760),(1195,830),(1215,915),(1130,915),(1100,870),(900,805),(840,690),(690,640),(490,690)],
-         minus=[(500,0),(700,0),(760,110),(960,260),(975,345),(880,420),(640,475),(530,450),(505,330),(600,160),(500,120)]),
-    glow((765,400),(190,70),PALE,.3,.1,2),
-    glow((35,960),(60,170),(110,115,115),.25,.12,5)]
 
 def build(name):
     base=cv2.imread(f'{SRC}/{name}.jpg'); fx=[m(base) for m in SCENES[name]]

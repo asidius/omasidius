@@ -22,7 +22,7 @@ fi
 rm -rf "$dest"
 mkdir -p "$dest"
 cp -r "$src"/{backgrounds,colors.toml,hyprland.lua,shell.toml,btop.theme,keyboard.rgb} "$dest/"
-cp "$src/fastfetch/omasidius.png" "$dest/"
+cp "$src"/fastfetch/omasidius.{png,gif} "$dest/"
 [[ -f $src/preview.png ]] && cp "$src/preview.png" "$dest/"
 
 # On Air is the same theme with the files in on-air/ laid over it.
@@ -37,7 +37,11 @@ mkdir -p "$ff"
 if [[ -f $ff/config.jsonc && ! -e $ff/config.jsonc.bak ]] && ! grep -q omasidius "$ff/config.jsonc"; then
   cp "$ff/config.jsonc" "$ff/config.jsonc.bak"
 fi
-cp "$src"/fastfetch/{config.jsonc,omasidius.png} "$ff/"
+cp "$src"/fastfetch/{config.jsonc,omasidius.png,omasidius.gif} "$ff/"
+# Kitty can animate the art. Elsewhere the config keeps the still picture.
+if command -v kitten >/dev/null; then
+  sed -i 's/"type": "auto"/"type": "kitty-icat"/; s/omasidius\.png"/omasidius.gif"/' "$ff/config.jsonc"
+fi
 
 # Helium is not to be themed. It reads Chromium's policy folder, where Omarchy
 # writes the theme colour on every switch. Omarchy skips that folder when it is
