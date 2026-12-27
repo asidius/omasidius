@@ -20,5 +20,8 @@ TaskbarHeight 30, IconSize 16, TaskbarButtonWidth 32, IconSizeSmall 16, TaskbarB
 ## Windows 11 Taskbar Styler
 Advanced tab, Mod settings: paste `taskbar-styler.json` and save.
 
+## Windows 11 Start Menu Styler
+Advanced tab, Mod settings: paste `start-menu-styler.json` and save.
+
 ## Windows settings
 Personalisation > Taskbar: Search hidden, Task view off, alignment left.
