@@ -30,7 +30,7 @@ $hasYasb = Test-Path $yasbc
 if ($Undo) {
     [Bar]::AutoHide($false)
     if ($hasYasb) { & $yasbc disable-autostart; & $yasbc stop }
-    Write-Host "Taskbar restored. Your old YASB files are saved as *.bak in $HOME\.config\yasb"
+    Write-Host "Taskbar restored. Replaced YASB files are saved as *.bak in $HOME\.config\yasb"
     return
 }
 
@@ -40,9 +40,11 @@ Remove-Item "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\HideTask
 Remove-Item "$env:LOCALAPPDATA\HideTaskbar" -Recurse -ErrorAction SilentlyContinue
 
 $dir = Join-Path $HOME '.config\yasb'
-New-Item -ItemType Directory -Force $dir | Out-Null
-foreach ($f in 'config.yaml', 'styles.css') {
+if ($hasYasb) { try { & $yasbc stop } catch {} }
+foreach ($f in 'config.yaml', 'themes\omasidius.qml', 'layouts\omasidius.qml',
+               'widgets\Clock\Clock.qml', 'widgets\WindowsDesktops\WindowsDesktops.qml') {
     $to = Join-Path $dir $f
+    New-Item -ItemType Directory -Force (Split-Path $to) | Out-Null
     if ((Test-Path $to) -and -not (Test-Path "$to.bak")) { Copy-Item $to "$to.bak" }
     Copy-Item (Join-Path $PSScriptRoot $f) $to -Force
     Write-Host "Copied $to"
@@ -53,7 +55,6 @@ Write-Host 'Taskbar set to auto-hide.'
 
 if ($hasYasb) {
     & $yasbc enable-autostart
-    & $yasbc stop
     & $yasbc start
 } else {
     Write-Host 'YASB not found. Install it (winget install --id AmN.yasb), then run this again.'
