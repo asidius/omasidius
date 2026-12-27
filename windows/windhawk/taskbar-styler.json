@@ -28,5 +28,7 @@
   "controlStyles[8].styles[0]": "Background=#F20B0B0A",
   "controlStyles[8].styles[1]": "BorderBrush=#EADFC4",
   "controlStyles[8].styles[2]": "BorderThickness=1",
-  "controlStyles[8].styles[3]": "CornerRadius=6"
+  "controlStyles[8].styles[3]": "CornerRadius=6",
+  "controlStyles[9].target": "Taskbar.TaskbarFrame > Grid#RootGrid > Microsoft.UI.Xaml.Controls.ItemsRepeater#TaskbarFrameRepeater",
+  "controlStyles[9].styles[0]": "HorizontalAlignment=Left"
 }
