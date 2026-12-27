@@ -21,5 +21,7 @@
   "styleConstants[18]": "UIFont=Cascadia Mono",
   "styleConstants[19]": "AccentColor=#EADFC4",
   "styleConstants[20]": "AccentColorLight=#F4ECD8",
-  "styleConstants[21]": "AccentColorDark=#A69F8E"
+  "styleConstants[21]": "AccentColorDark=#A69F8E",
+  "styleConstants[22]": "PaletteOffsetY=0",
+  "styleConstants[23]": "SearchOffsetY=0"
 }

@@ -23,5 +23,8 @@ Advanced tab, Mod settings: paste `taskbar-styler.json` and save.
 ## Windows 11 Start Menu Styler
 Advanced tab, Mod settings: paste `start-menu-styler.json` and save.
 
+For a flat app list, not folders:
+`reg add HKCU\Software\Microsoft\Windows\CurrentVersion\Start /v AllAppsViewMode /t REG_DWORD /d 2 /f` then restart Explorer.
+
 ## Windows settings
 Personalisation > Taskbar: Search hidden, Task view off, alignment left.
