@@ -1,7 +1,8 @@
 import cv2, numpy as np, subprocess, math, sys
-R=__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/../backgrounds'
+HERE=__import__('os').path.dirname(__import__('os').path.abspath(__file__))
+R,OUT=HERE+'/originals',HERE+'/../backgrounds'
 base=cv2.imread(f'{R}/2-record-shop.jpg'); H,W=base.shape[:2]
-OW,OH,FPS,LOOP,INTRO=1920,1080,24,8,2.5
+OW,OH,FPS,LOOP=1920,1080,24,8
 
 def mask(pts,blur):
     m=np.zeros((H,W),np.uint8); cv2.fillPoly(m,[np.array(pts)],255,cv2.LINE_AA)
@@ -21,11 +22,6 @@ shop=cv2.add(tint(mask([(1505,520),(1698,515),(1700,840),(1505,835)],40),(30,52,
              tint(mask([(1738,480),(1912,470),(1915,1120),(1738,1070)],50),(30,52,70)))
 lantern=tint(ell((1374,665),(75,110),38),(60,120,165))
 street=tint(ell((640,295),(75,45),30),(120,150,165))
-lights=[(sign,neon),]
-# where each light lives, for switching it off in the intro
-areas=[mask([(1370,215),(1885,-20),(1900,260),(1385,465)],25),
-       mask([(1490,480),(1930,450),(1940,1140),(1490,880)],50),
-       ell((1374,665),(110,160),40), ell((640,310),(130,90),40)]
 # rain stays off the umbrella and the girl
 keep=cv2.bitwise_not(mask([(570,680),(700,420),(850,300),(1000,275),(1200,300),(1355,372),(1200,520),(1125,640),(1160,850),(1215,940),(1150,1449),(740,1449),(730,1060),(790,800)],6))
 
@@ -46,26 +42,14 @@ def rain(t):
         if p<.45: cv2.ellipse(m,(int(x),int(y)),(int(3+28*p),int(1+9*p)),0,0,360,int(100*(1-p/.45)),1,cv2.LINE_AA)
     return tint(m,(205,220,225))
 
-def dip(t,start,pattern):
-    i=int((t-start)*FPS)
-    return pattern[i] if 0<=i<len(pattern) else 1.0
-
-def frame(t,power=(1,1,1,1),rainamt=1.0):
+def frame(t,full=False):
     img=base.copy()
-    for a,p in zip(areas,power):
-        if p<1:
-            k=cv2.convertScaleAbs(a,alpha=(1-p)*.72)
-            img=cv2.multiply(img,cv2.merge([255-k]*3),scale=1/255)
     w=2*math.pi*t/LOOP
-    nz=(.55+.12*math.sin(w*2))*dip(t,2.6,[.2,.9,.15,.3,1])*dip(t,6.1,[.3,1,.45])
-    for g,v,p in ((neon,nz,power[0]),(shop,.45+.1*math.sin(w*3+1),power[1]),
-                  (lantern,.55+.3*math.sin(w*2+2),power[2]),(street,.5+.12*math.sin(w*5),power[3])):
-        if p>0: img=cv2.add(img,cv2.convertScaleAbs(g,alpha=v*p))
-    if min(1,dip(t,2.6,[.2,.9,.15,.3,1]))<1:  # tubes dim with the flicker
-        k=cv2.convertScaleAbs(areas[0],alpha=.3*(1-dip(t,2.6,[.2,.9,.15,.3,1])))
-        img=cv2.multiply(img,cv2.merge([255-k]*3),scale=1/255)
-    if rainamt>0: img=cv2.add(img,cv2.convertScaleAbs(rain(t),alpha=rainamt*.8))
-    return cv2.resize(img,(OW,OH),interpolation=cv2.INTER_AREA)
+    for g,v in ((neon,.55+.12*math.sin(w*2)),(shop,.45+.1*math.sin(w*3+1)),
+                (lantern,.55+.2*math.sin(w*2+2)),(street,.5+.12*math.sin(w*5))):
+        img=cv2.add(img,cv2.convertScaleAbs(g,alpha=v))
+    img=cv2.add(img,cv2.convertScaleAbs(rain(t),alpha=.8))
+    return img if full else cv2.resize(img,(OW,OH),interpolation=cv2.INTER_AREA)
 
 def encode(path,frames):
     p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{OW}x{OH}','-r',str(FPS),'-i','-',
@@ -73,16 +57,5 @@ def encode(path,frames):
     for f in frames: p.stdin.write(cv2.cvtColor(f,cv2.COLOR_BGR2RGB).tobytes())
     p.stdin.close(); assert p.wait()==0
 
-def intro():
-    n=int(INTRO*FPS)
-    def on(t,at): return 0 if t<at else dip(t,at,[1,0,.6,0,1])
-    for i in range(n):
-        t=i/FPS
-        # time runs backwards from the loop's start so the two join
-        yield frame((t-INTRO)%LOOP,(on(t,1.5),on(t,1.0),on(t,.6),on(t,.2)),min(1,t/1.2))
-
-if sys.argv[1:]==['stills']:
-    cv2.imwrite('a.jpg',frame(0)); cv2.imwrite('b.jpg',frame(0,(0,0,0,0),0))
-else:
-    encode('loop.mp4',(frame(i/FPS) for i in range(LOOP*FPS)))
-    encode('intro.mp4',intro())
+encode(f'{OUT}/loops/2-record-shop.mp4',(frame(i/FPS) for i in range(LOOP*FPS)))
+cv2.imwrite(f'{OUT}/2-record-shop.jpg',frame(0,True),[cv2.IMWRITE_JPEG_QUALITY,92])
