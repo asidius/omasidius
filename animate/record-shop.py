@@ -1,7 +1,7 @@
 import cv2, numpy as np, subprocess, math, sys
-R=__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/backgrounds'
+R=__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/../backgrounds'
 base=cv2.imread(f'{R}/2-record-shop.jpg'); H,W=base.shape[:2]
-OW,OH,FPS,LOOP,INTRO=2560,1440,30,8,3.2
+OW,OH,FPS,LOOP,INTRO=1920,1080,24,8,2.5
 
 def mask(pts,blur):
     m=np.zeros((H,W),np.uint8); cv2.fillPoly(m,[np.array(pts)],255,cv2.LINE_AA)
@@ -32,7 +32,7 @@ keep=cv2.bitwise_not(mask([(570,680),(700,420),(850,300),(1000,275),(1200,300),(
 rng=np.random.default_rng(7)
 def layer(n,speed_k,length,val):
     return [(rng.uniform(0,W+200),rng.uniform(0,H+200),int(rng.integers(*speed_k)),rng.uniform(*length),int(rng.integers(*val))) for _ in range(n)]
-far=layer(520,(8,11),(18,36),(35,70)); near=layer(150,(13,17),(45,80),(60,105))
+far=layer(280,(8,11),(18,36),(35,70)); near=layer(70,(13,17),(45,80),(60,105))
 splash=[(rng.uniform(150,2300),rng.uniform(1180,1440),rng.uniform(0,1),int(rng.integers(6,13))) for _ in range(55)]
 def rain(t):
     m=np.zeros((H,W),np.uint8); S=H+200
@@ -69,7 +69,7 @@ def frame(t,power=(1,1,1,1),rainamt=1.0):
 
 def encode(path,frames):
     p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{OW}x{OH}','-r',str(FPS),'-i','-',
-        '-c:v','libx265','-preset','fast','-crf','27','-pix_fmt','yuv420p','-tag:v','hvc1','-x265-params','log-level=error','-an',path],stdin=subprocess.PIPE)
+        '-c:v','libx265','-preset','fast','-crf','28','-pix_fmt','yuv420p','-tag:v','hvc1','-x265-params','log-level=error','-an',path],stdin=subprocess.PIPE)
     for f in frames: p.stdin.write(cv2.cvtColor(f,cv2.COLOR_BGR2RGB).tobytes())
     p.stdin.close(); assert p.wait()==0
 
@@ -79,7 +79,7 @@ def intro():
     for i in range(n):
         t=i/FPS
         # time runs backwards from the loop's start so the two join
-        yield frame((t-INTRO)%LOOP,(on(t,1.9),on(t,1.3),on(t,.8),on(t,.3)),min(1,t/1.2))
+        yield frame((t-INTRO)%LOOP,(on(t,1.5),on(t,1.0),on(t,.6),on(t,.2)),min(1,t/1.2))
 
 if sys.argv[1:]==['stills']:
     cv2.imwrite('a.jpg',frame(0)); cv2.imwrite('b.jpg',frame(0,(0,0,0,0),0))
