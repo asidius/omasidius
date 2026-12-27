@@ -11,4 +11,4 @@ The installer copies `config.yaml`, `themes\`, `layouts\` and `widgets\` to `%US
 
 - Pin an app: right-click its taskbar icon.
 - Pin a tray icon: Alt + click.
-- The taskbar is auto-hidden, so it still appears at the bottom screen edge.
+- The taskbar is hidden once each time YASB starts. If Explorer restarts, reload YASB from its tray icon.

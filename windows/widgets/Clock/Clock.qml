@@ -2,7 +2,7 @@ import Yasb.Widgets
 
 Clock {
     settings {
-        format: "dddd HH:mm"
+        format: "dddd, d MMM  HH:mm"
         alternateFormat: "d MMMM yyyy"
     }
 }

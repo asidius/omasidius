@@ -28,8 +28,9 @@ if (-not $yasbc) { $yasbc = "$env:ProgramFiles\YASB\yasbc.exe" }
 $hasYasb = Test-Path $yasbc
 
 if ($Undo) {
-    [Bar]::AutoHide($false)
     if ($hasYasb) { & $yasbc disable-autostart; & $yasbc stop }
+    & (Join-Path $PSScriptRoot 'widgets\HideTaskbar\hide.ps1') -Show
+    [Bar]::AutoHide($false)
     Write-Host "Taskbar restored. Replaced YASB files are saved as *.bak in $HOME\.config\yasb"
     return
 }
@@ -42,7 +43,9 @@ Remove-Item "$env:LOCALAPPDATA\HideTaskbar" -Recurse -ErrorAction SilentlyContin
 $dir = Join-Path $HOME '.config\yasb'
 if ($hasYasb) { try { & $yasbc stop } catch {} }
 foreach ($f in 'config.yaml', 'themes\omasidius.qml', 'layouts\omasidius.qml',
-               'widgets\Clock\Clock.qml', 'widgets\WindowsDesktops\WindowsDesktops.qml') {
+               'widgets\Clock\Clock.qml', 'widgets\WindowsDesktops\WindowsDesktops.qml',
+               'widgets\QuickLaunch\QuickLaunch.qml', 'widgets\HideTaskbar\HideTaskbar.qml',
+               'widgets\HideTaskbar\hide.ps1') {
     $to = Join-Path $dir $f
     New-Item -ItemType Directory -Force (Split-Path $to) | Out-Null
     if ((Test-Path $to) -and -not (Test-Path "$to.bak")) { Copy-Item $to "$to.bak" }
