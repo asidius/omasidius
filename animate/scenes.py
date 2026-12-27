@@ -117,19 +117,6 @@ def thump(c,r,beats=16,amt=.045,phase=0.0):
         return f
     return make
 
-def sway(pts,amp=9,cyc=2):
-    def make(base):
-        x,y,w,h=cv2.boundingRect(np.array(pts))
-        m=poly(base.shape[:2],pts,9)[y:y+h,x:x+w].astype(np.float32)/255
-        crop=base[y:y+h,x:x+w].copy()
-        yy,xx=np.mgrid[0:h,0:w].astype(np.float32)
-        hang=(yy/h)**1.3
-        def f(img,t,p):
-            dx=amp*hang*m*np.sin(TAU*cyc*t/LOOP-yy/110)
-            img[y:y+h,x:x+w]=cv2.remap(crop,xx-dx.astype(np.float32),yy,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
-        return f
-    return make
-
 def rain(keep,n=(220,50),seed=7,only=None,minus=None):
     def make(base):
         H,W=base.shape[:2]; rng=np.random.default_rng(seed); S=H+200
@@ -154,12 +141,6 @@ SCENES={
  '3-hifi-collage':[
     *[thump(c,r,phase=ph) for c,r,ph in (((470,440),125,0),((2122,412),125,0),((462,1167),130,.5),((2122,1172),130,.5),((848,575),55,.25))],
     *[sheen(c,a,ang) for c,a,ang in (((1590,135),(108,55),8),((1545,1215),(140,72),10),((772,708),(122,55),14),((1885,790),(130,66),-20),((1815,490),(90,92),0),((525,35),(55,55),0))]],
- '4-window-sill':[
-    twinkle(rect(1335,10,2560,500),thresh=75,groups=8,boost=200,dim=90),
-    twinkle(rect(1340,500,2560,1440),thresh=140,groups=7,seed=2),
-    sway([(1040,70),(1110,60),(1240,470),(1430,860),(1290,900),(1150,620)]),
-    steam(737,1060), sheen((485,1187),(125,50),8),
-    glow((640,420),(200,330),(40,65,85),.4,.15,2)],
  '7-rooftop-walkman':[
     twinkle(rect(0,0,2560,330),thresh=65,groups=8,boost=220,dim=110,exclude=rect(780,40,1010,330)),
     twinkle(rect(1530,400,2570,700),thresh=110,groups=7,seed=2),

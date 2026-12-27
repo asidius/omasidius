@@ -33,7 +33,7 @@ Add `on-air` to the end for the green variant. It asks for your sudo password (s
 | fastfetch | Record sleeve layout with art | Full figure over a thin green ring |
 | Keyboard backlight | Cream | Green |
 | Terminals, editors, btop, boot and login | Cream and ink palette | Green window border colour |
-| Wallpapers | Six, all animated | Same |
+| Wallpapers | Five, all animated | Same |
 
 Apps whose launcher entry points straight at an image file keep their own icon.
 
