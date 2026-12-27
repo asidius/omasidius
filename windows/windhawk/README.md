@@ -26,5 +26,8 @@ Advanced tab, Mod settings: paste `start-menu-styler.json` and save.
 For a flat app list, not folders:
 `reg add HKCU\Software\Microsoft\Windows\CurrentVersion\Start /v AllAppsViewMode /t REG_DWORD /d 2 /f` then restart Explorer.
 
+## Windows 11 Notification Center Styler
+Advanced tab, Mod settings: paste `notification-center-styler.json` and save.
+
 ## Windows settings
 Personalisation > Taskbar: Search hidden, Task view off, alignment left.
