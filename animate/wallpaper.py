@@ -25,6 +25,9 @@ def ramp(x):
     x = np.clip(x, 0, 1)
     return x * x * (3 - 2 * x)
 
+# petals fade out before they can cross her face
+FACE = ramp((np.hypot((xx - 1220) / 120, (yy - 385) / 140) - 1) / .5)[..., None]
+
 def petals():
     """Loose petals cut from the terminal art: small red blobs on their own."""
     art = cv2.imread(str(HERE / "originals/terminal.png"), cv2.IMREAD_UNCHANGED)
@@ -46,8 +49,6 @@ FLAKES = [(int(rng.integers(len(PETALS))), rng.uniform(380, 1700), rng.uniform(0
            int(rng.integers(1, 2 + 1)), rng.uniform(25, 70), rng.uniform(0, TAU),
            int(rng.choice([-1, 1])), rng.uniform(.45, .9)) for _ in range(26)]
 
-# petals fade out before they can cross her face
-FACE = ramp((np.hypot((xx - 1220) / 120, (yy - 385) / 140) - 1) / .5)[..., None]
 
 def drift(img, t, power):
     for k, x, y, falls, sway, ph, spin, size in FLAKES:
@@ -72,15 +73,55 @@ b, g, r = still[..., 0], still[..., 1], still[..., 2]
 RED = ramp((r - np.maximum(g, b) - 45) / 60)[..., None]
 text = ((np.minimum(np.minimum(b, g), r) > 70) & (alpha[..., 0] < .2)).astype(np.float32)
 TEXT = cv2.GaussianBlur(text, (0, 0), .8)[..., None]
-# The top right lilies are clear of the lettering, so they can sway.
-FLOWERS = ramp((xx - 1215) / 60) * ramp((1560 - xx) / 60) * ramp((200 - yy) / 90)
+
+def spot(x, y, rx, ry):
+    return np.exp(-(((xx - x) / rx) ** 2 + ((yy - y) / ry) ** 2))
+
+pale = ramp((still.min(axis=2) - 45) / 50)  # the printed marks, not the backdrop
+CROSSES = [(spot(x, y, 26, 26) * pale)[..., None] for x, y in
+           ((33, 33), (1887, 33), (33, 540), (1887, 540), (33, 1047), (1887, 1047), (601, 54), (75, 896), (1843, 845))]
+KANJI = [(spot(1821, y, 34, 24) * pale)[..., None] for y in (202, 251, 300)]
+BARS = pale * ((xx >= 70) & (xx < 272) & (yy >= 978) & (yy < 1000))
+CURSOR = ((xx >= 246) & (xx < 263) & (yy >= 123) & (yy < 134))
+under = np.median(still[136:150, 246:263], axis=(0, 1))
+
+# dust drifting up through the dark, slower than the petals
+dust = np.random.default_rng(11)
+MOTES = [(dust.uniform(40, W - 40), dust.uniform(0, H), dust.uniform(0, TAU), dust.uniform(.9, 2.2),
+          int(dust.integers(1, 3))) for _ in range(70)]
+
+def motes(img, t):
+    u = t / LOOP
+    for x, y, ph, radius, beat in MOTES:
+        px, py = x + 18 * math.sin(TAU * u + ph), (y - H * u) % H
+        ix, iy = int(px), int(py)
+        if not (6 <= ix < W - 6 and 6 <= iy < H - 6) or alpha[iy, ix, 0] > .1:
+            continue  # behind her
+        light = .25 + .35 * (1 + math.sin(TAU * beat * 2 * u + ph)) / 2
+        d = np.hypot(xx[iy-5:iy+6, ix-5:ix+6] - px, yy[iy-5:iy+6, ix-5:ix+6] - py)
+        a = (np.exp(-(d / radius) ** 2) * light)[..., None]
+        img[iy-5:iy+6, ix-5:ix+6] += (np.float32((205, 210, 225)) - img[iy-5:iy+6, ix-5:ix+6]) * a
+
+def blip(t, at, width):
+    return math.exp(-((t - at) / width) ** 2)
 
 def loop_frame(t):
     u = t / LOOP
-    s = math.sin(TAU * u)
-    moved = cv2.remap(still, xx + 5 * s * FLOWERS, yy + 2 * s * FLOWERS, cv2.INTER_LINEAR,
-                      borderMode=cv2.BORDER_REFLECT)
-    moved = moved * (1 + .14 * (1 - math.cos(TAU * 2 * u)) / 2 * RED)
+    moved = still * (1 + .16 * (1 - math.cos(TAU * 2 * u)) / 2 * RED * FACE)
+    # the cursor blinks, a reader runs over the barcode, the kanji light one by one
+    if int(t * 2) % 2:
+        moved[CURSOR] = under
+    moved += (110 * np.exp(-((xx - (-60 + 640 * ((u * 2) % 1))) / 14) ** 2) * BARS)[..., None]
+    for i, mark in enumerate(KANJI):
+        moved += 85 * blip(t, 2.2 + .45 * i, .32) * mark
+    for i, mark in enumerate(CROSSES):
+        moved += 120 * blip(t, .8 + (i * 5 % len(CROSSES)) * .72, .22) * mark
+    # a small red "active" light beside the status line
+    beat = (1 - math.cos(TAU * 4 * u)) / 2
+    a = (np.clip(4.5 - np.hypot(xx - 878, yy - 1034), 0, 1) * (.45 + .55 * beat)
+         + spot(878, 1034, 9, 9) * .35 * beat)[..., None]
+    moved += (np.float32((60, 60, 220)) - moved) * np.clip(a, 0, 1)
+    motes(moved, t)
     band = np.exp(-(((xx + yy * .35) - (-600 + 3400 * u)) / 110) ** 2)[..., None]
     moved += 130 * band * TEXT
     drift(moved, t, 1)
@@ -97,6 +138,8 @@ for x0, y0, x1, y1 in ((0, 0, 420, 250), (1700, 0, W, 370), (0, 920, 320, H), (6
 HUD = (HUD * ramp((still.min(axis=2) - BG.max() - 12) / 25))[..., None]
 BLOOM = np.hypot(xx - 1205, yy - 390)
 
+CRIMSON = np.median(still[(RED[..., 0] > .9) & (still[..., 2] > 120)], axis=0).astype(np.float32)
+
 def intro_frame(t):
     img = np.empty_like(still)
     img[:] = BG
@@ -112,7 +155,8 @@ def intro_frame(t):
     img += (still - img) * wipe
     if 2.3 < t < 4.5:
         line = np.exp(-((xx - edge + 70) / 5) ** 2)[..., None]
-        img += (np.float32((47, 69, 217)) - img) * line * .8
+        glow = np.exp(-((xx - edge + 70) / 28) ** 2)[..., None]
+        img += (CRIMSON - img) * np.clip(line * .9 + glow * .28, 0, 1)
     if t > 4.4:
         k = ramp((t - 4.4) / (INTRO - 4.4 - 1 / FPS))
         img += (loop_frame(0).astype(np.float32) - img) * k
