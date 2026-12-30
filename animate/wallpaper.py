@@ -10,6 +10,7 @@ import cv2, numpy as np
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent / "backgrounds"
 W, H, FPS, INTRO, LOOP = 1920, 1080, 60, 6.5, 8.0
+LOOP_FPS = 30  # the loop runs all day, so it decodes half as many frames
 TAU = 2 * math.pi
 
 def load(name, flags=cv2.IMREAD_COLOR):
@@ -178,10 +179,14 @@ def intro_frame(t):
         img += GRAIN
     return np.clip(np.rint(img), 0, 255).astype(np.uint8)
 
-def encode(path, frames):
+def encode(path, frames, fps):
+    """H.264 with one keyframe and no B-frames, as Omarchy asks, so any GPU decodes it cheaply."""
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}",
-        "-r", str(FPS), "-i", "-", "-c:v", "libx265", "-preset", "medium", "-crf", "25", "-pix_fmt", "yuv420p",
-        "-tag:v", "hvc1", "-x265-params", "log-level=error", "-an", str(path)], stdin=subprocess.PIPE)
+        "-r", str(fps), "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+        "-c:v", "libx264", "-preset", "slow", "-crf", "21", "-g", "600", "-keyint_min", "600",
+        "-sc_threshold", "0", "-bf", "0", "-colorspace", "bt709", "-color_primaries", "bt709",
+        "-color_trc", "bt709", "-color_range", "tv", "-movflags", "+faststart", "-an", str(path)],
+        stdin=subprocess.PIPE)
     for f in frames:
         p.stdin.write(f.tobytes())
     p.stdin.close()
@@ -190,6 +195,6 @@ def encode(path, frames):
 if __name__ == "__main__":
     for d in ("intros", "loops"):
         (ROOT / d).mkdir(parents=True, exist_ok=True)
-    encode(ROOT / "intros/solitude.mp4", (intro_frame(i / FPS) for i in range(int(INTRO * FPS))))
-    encode(ROOT / "loops/solitude.mp4", (loop_frame(i / FPS) for i in range(int(LOOP * FPS))))
+    encode(ROOT / "intros/solitude.mp4", (intro_frame(i / FPS) for i in range(int(INTRO * FPS))), FPS)
+    encode(ROOT / "loops/solitude.mp4", (loop_frame(i / LOOP_FPS) for i in range(int(LOOP * LOOP_FPS))), LOOP_FPS)
     cv2.imwrite(str(ROOT / "solitude.jpg"), loop_frame(0), [cv2.IMWRITE_JPEG_QUALITY, 95])

@@ -7,7 +7,7 @@ import cv2, numpy as np
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "fastfetch"
-N, FPS, SIZE, TAU = 36, 12, 480, 2 * math.pi
+N, FPS, SIZE, TAU = 36, 12, 400, 2 * math.pi
 
 art = cv2.imread(str(HERE / "originals/terminal.png"), cv2.IMREAD_UNCHANGED)
 ys, xs = np.nonzero(art[..., 3] > 20)

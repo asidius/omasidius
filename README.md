@@ -59,3 +59,12 @@ Your earlier fastfetch config is in `~/.config/fastfetch/` with a `.bak` ending.
 ## Credits
 
 Icon glyphs: Simple Icons (CC0), Material Design Icons (Apache 2.0).
+
+## Boot, login and shutdown
+
+`splash/unlock.png` and `splash/shutdown.png` put her on the boot unlock, login and shutdown screens. Omarchy applies them on theme switch if your user is in `wheel`. Rebuild them with `python3 animate/splash.py`.
+
+## Light on resources
+
+- The loop is 30 fps H.264, and Omarchy stops it on battery. `omarchy theme bg loops off` stops it altogether.
+- No blur or shadows.

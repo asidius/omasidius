@@ -18,7 +18,7 @@ command -v owe >/dev/null || omarchy pkg add owe
 rm -rf "$themes/omasidius-on-air" "$HOME/.config/omarchy/icons/omasidius-on-air"
 rm -rf "$dest"
 mkdir -p "$dest"
-cp -r "$src"/{backgrounds,colors.toml,hyprland.lua,shell.toml,btop.theme,keyboard.rgb,preview.png} "$dest/"
+cp -r "$src"/{backgrounds,splash,colors.toml,hyprland.lua,shell.toml,btop.theme,keyboard.rgb,preview.png} "$dest/"
 cp "$src"/fastfetch/omasidius.{png,gif} "$dest/"
 
 # fastfetch is not part of Omarchy's theme system, so it goes in your config.
