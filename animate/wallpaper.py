@@ -9,7 +9,9 @@ import cv2, numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent / "backgrounds"
-W, H, FPS, INTRO, LOOP = 1920, 1080, 60, 6.5, 8.0
+W, H, FPS, INTRO, LOOP = 2560, 1440, 60, 6.5, 8.0
+DW, DH = 1920, 1080  # positions below are in these units, whatever size is rendered
+S = W / DW
 LOOP_FPS = 30  # the loop runs all day, so it decodes half as many frames
 TAU = 2 * math.pi
 
@@ -20,7 +22,10 @@ def load(name, flags=cv2.IMREAD_COLOR):
 still = load("solitude.jpg")
 cut = load("cutout.png", cv2.IMREAD_UNCHANGED)
 alpha = cut[..., 3:] / 255
-yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+yy, xx = np.mgrid[0:H, 0:W].astype(np.float32) / S
+
+def px_(v):
+    return round(v * S)
 
 def ramp(x):
     x = np.clip(x, 0, 1)
@@ -46,7 +51,7 @@ def petals():
 
 PETALS = petals()
 rng = np.random.default_rng(5)
-FLAKES = [(int(rng.integers(len(PETALS))), rng.uniform(380, 1700), rng.uniform(0, H + 160),
+FLAKES = [(int(rng.integers(len(PETALS))), rng.uniform(380, 1700), rng.uniform(0, DH + 160),
            int(rng.integers(1, 2 + 1)), rng.uniform(25, 70), rng.uniform(0, TAU),
            int(rng.choice([-1, 1])), rng.uniform(.45, .9)) for _ in range(26)]
 
@@ -54,10 +59,11 @@ FLAKES = [(int(rng.integers(len(PETALS))), rng.uniform(380, 1700), rng.uniform(0
 def drift(img, t, power):
     for k, x, y, falls, sway, ph, spin, size in FLAKES:
         u = t / LOOP
-        py = (y + (H + 160) * falls * u) % (H + 160) - 80
+        py = (y + (DH + 160) * falls * u) % (DH + 160) - 80
         px = x + sway * math.sin(TAU * u + ph) - sway * math.sin(ph)
         p = PETALS[k]
         h, w = p.shape[:2]
+        px, py, size = px * S, py * S, size * S
         side = int(math.hypot(w, h) * size) + 2
         m = cv2.getRotationMatrix2D((w / 2, h / 2), math.degrees(ph) + 360 * spin * u, size)
         m[:, 2] += (side / 2 - w / 2, side / 2 - h / 2)
@@ -73,7 +79,7 @@ def drift(img, t, power):
 b, g, r = still[..., 0], still[..., 1], still[..., 2]
 RED = ramp((r - np.maximum(g, b) - 45) / 60)[..., None]
 text = ((np.minimum(np.minimum(b, g), r) > 70) & (alpha[..., 0] < .2)).astype(np.float32)
-TEXT = cv2.GaussianBlur(text, (0, 0), .8)[..., None]
+TEXT = cv2.GaussianBlur(text, (0, 0), .8 * S)[..., None]
 
 def spot(x, y, rx, ry):
     return np.exp(-(((xx - x) / rx) ** 2 + ((yy - y) / ry) ** 2))
@@ -84,24 +90,25 @@ CROSSES = [(spot(x, y, 26, 26) * pale)[..., None] for x, y in
 KANJI = [(spot(1821, y, 34, 24) * pale)[..., None] for y in (202, 251, 300)]
 BARS = pale * ((xx >= 70) & (xx < 272) & (yy >= 978) & (yy < 1000))
 CURSOR = ((xx >= 246) & (xx < 263) & (yy >= 123) & (yy < 134))
-under = np.median(still[136:150, 246:263], axis=(0, 1))
+under = np.median(still[px_(136):px_(150), px_(246):px_(263)], axis=(0, 1))
 
 # dust drifting up through the dark, slower than the petals
 dust = np.random.default_rng(11)
-MOTES = [(dust.uniform(40, W - 40), dust.uniform(0, H), dust.uniform(0, TAU), dust.uniform(.9, 2.2),
+MOTES = [(dust.uniform(40, DW - 40), dust.uniform(0, DH), dust.uniform(0, TAU), dust.uniform(.9, 2.2),
           int(dust.integers(1, 3))) for _ in range(70)]
 
 def motes(img, t):
     u = t / LOOP
     for x, y, ph, radius, beat in MOTES:
-        px, py = x + 18 * math.sin(TAU * u + ph), (y - H * u) % H
-        ix, iy = int(px), int(py)
-        if not (6 <= ix < W - 6 and 6 <= iy < H - 6) or alpha[iy, ix, 0] > .1:
+        px, py = x + 18 * math.sin(TAU * u + ph), (y - DH * u) % DH
+        ix, iy, n = px_(px), px_(py), px_(5)
+        if not (n < ix < W - n - 1 and n < iy < H - n - 1) or alpha[iy, ix, 0] > .1:
             continue  # behind her
         light = .25 + .35 * (1 + math.sin(TAU * beat * 2 * u + ph)) / 2
-        d = np.hypot(xx[iy-5:iy+6, ix-5:ix+6] - px, yy[iy-5:iy+6, ix-5:ix+6] - py)
+        at = (slice(iy - n, iy + n + 1), slice(ix - n, ix + n + 1))
+        d = np.hypot(xx[at] - px, yy[at] - py)
         a = (np.exp(-(d / radius) ** 2) * light)[..., None]
-        img[iy-5:iy+6, ix-5:ix+6] += (np.float32((205, 210, 225)) - img[iy-5:iy+6, ix-5:ix+6]) * a
+        img[at] += (np.float32((205, 210, 225)) - img[at]) * a
 
 def blip(t, at, width):
     return math.exp(-((t - at) / width) ** 2)
@@ -128,22 +135,22 @@ def loop_frame(t):
     drift(moved, t, 1)
     return np.clip(moved, 0, 255).astype(np.uint8)
 
-BG = np.median(still[300:700, 20:300], axis=(0, 1))
+BG = np.median(still[px_(300):px_(700), px_(20):px_(300)], axis=(0, 1))
 GIRL = cut[..., :3] * alpha + BG * (1 - alpha)
 # corners, title block and status lines
 HUD = np.zeros((H, W), np.float32)
-for x0, y0, x1, y1 in ((0, 0, 420, 250), (1700, 0, W, 370), (0, 920, 320, H),
-                       (0, 480, 80, 610), (1840, 480, W, 940), (1780, 920, W, H)):
-    HUD[y0:y1, x0:x1] = 1
+for x0, y0, x1, y1 in ((0, 0, 420, 250), (1700, 0, DW, 370), (0, 920, 320, DH),
+                       (0, 480, 80, 610), (1840, 480, DW, 940), (1780, 920, DW, DH)):
+    HUD[px_(y0):px_(y1), px_(x0):px_(x1)] = 1
 # only the pale marks themselves, so no box shows against the plain backdrop
 HUD = (HUD * ramp((still.min(axis=2) - BG.max() - 12) / 25))[..., None]
 
 # She is drawn the way the art was made: pencil lines, then shading, then colour.
 # The stages overlap and every edge is wide, so it reads as one continuous bloom.
 grey = cv2.cvtColor(cut[..., :3], cv2.COLOR_BGR2GRAY)
-ink = np.clip((cv2.GaussianBlur(grey, (0, 0), 2.0) - grey - 4) / 22, 0, 1)
+ink = np.clip((cv2.GaussianBlur(grey, (0, 0), 2.0 * S) - grey - 4) / 22, 0, 1)
 rim = cv2.morphologyEx(cut[..., 3], cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8)) / 255
-ink = cv2.GaussianBlur(np.clip(ink + rim * .35, 0, 1) * alpha[..., 0], (0, 0), .6)[..., None]
+ink = cv2.GaussianBlur(np.clip(ink + rim * .35, 0, 1) * alpha[..., 0], (0, 0), .6 * S)[..., None]
 SKETCH = BG + (np.float32((200, 207, 212)) - BG) * ink * .8
 SHADED = np.repeat(grey[..., None], 3, axis=2) * alpha + BG * (1 - alpha)
 noise = cv2.resize(np.random.default_rng(3).random((9, 16)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)
@@ -170,7 +177,7 @@ def intro_frame(t):
     img += (GIRL - img) * front(ease(t, 2.4, 5.0), .7) * alpha
     # the lettering follows the colour in, under a faint crimson light
     p = ease(t, 3.3, 5.6)
-    edge = -300 + (W + 900) * p
+    edge = -300 + (DW + 900) * p
     img += (still - img) * ramp((edge - xx) / 520)[..., None]
     glow = np.exp(-((xx - edge + 260) / 120) ** 2)[..., None]
     img += (CRIMSON - img) * glow * .16 * math.sin(math.pi * p)
