@@ -1,27 +1,39 @@
-# Omasidius shell surfaces. Colors derive from colors.toml; sizes and the
-# typographic scale come from the keys below. Themes can ship
-# themes/<name>/shell.toml to replace this generated file.
+# Dossier
 
 [bar]
 # Alpha companions (where present) range from 0 (invisible) to 1 (opaque).
-background       = "#0b0b0a"
-background-alpha = 0.82
-text             = "#d6cdb8"
+background               = "#171717"
+background-alpha = 1.0
+text             = "#e4e0d8"
 # Modules calling attention to themselves (recording, voxtype, alerts, updates)
-active           = "#cf7a6e"
+active                   = "#e4e0d8"
+# An edge around a solid bar, and lines over its background. Both are off
+# unless set, and are written as under [controls] and [popups].
+# border             = "bevel(#ffffff #808080)"
+# border-width       = "1 0 0"
+# background-texture = "stripes(#ffffff #eeeeee 2)"
+# An edge around the items with a label, and the one in use.
+# item-border              = "bevel(#ffffff #808080)"
+# item-border-width        = 1
+# active-item-border       = "bevel(#808080 #ffffff)"
+# active-item-border-width = 1
+# Carries the bar's color around the desktop, this many pixels wide.
+# frame = 48
 # Cross-axis size at font base-size 12. size-horizontal is the height of
 # top/bottom bars; size-vertical is the width of left/right bars. With
 # scale-with-font enabled, these grow/shrink with [font] base-size.
 scale-with-font  = true
-size-horizontal  = 30
-size-vertical    = 32
+size-horizontal  = 26
+size-vertical    = 28
+# A font in the theme's fonts folder that draws the bar's icons.
+# icon-file        = "icons.ttf"
 
 [hyprland]
 # Shared Hyprland-derived border tokens. Surface sections reference these so
 # lock, notifications, popups, and menu-style cards stay aligned with the
 # current Hyprland active-border gradient.
-active-border            = "rgba(f4ecd8ff) rgba(8a8372ff) rgba(f4ecd8ff) 45deg"
-active-border-foreground = "rgba(f4ecd8ff) rgba(8a8372ff) rgba(f4ecd8ff) 45deg"
+active-border            = "rgb(e4e0d8)"
+active-border-foreground = "rgb(e4e0d8)"
 
 [controls]
 # Shared state tokens for interactive control chrome (buttons, dropdowns,
@@ -31,38 +43,50 @@ active-border-foreground = "rgba(f4ecd8ff) rgba(8a8372ff) rgba(f4ecd8ff) 45deg"
 # N, "Y X", "T X B", or "T R B L". Per-side keys like
 # normal-border-width-left override the list. Each *-border accepts either a
 # solid color or a Hyprland-style gradient, e.g. "rgba(...) rgba(...) 45deg".
-normal-color        = "#d6cdb8"
+# A border can also be a raised edge, "bevel(outer-light inner-light inner-dark
+# outer-dark)", or two colors for a single ring; reversed, it is sunken.
+normal-color        = "#e4e0d8"
 normal-fill-alpha   = 0.04
-normal-border       = "#d6cdb8"
+normal-border       = "#e4e0d8"
 normal-border-width = 1
-normal-border-alpha = 0.4
+normal-border-alpha      = 0.14
 
 # Hover-cursor: mouse hover and the panel keyboard cursor.
-hover-cursor-color        = "#d6cdb8"
+hover-cursor-color        = "#e4e0d8"
 hover-cursor-fill-alpha   = 0.08
-hover-cursor-border       = "#d6cdb8"
+hover-cursor-border       = "#e4e0d8"
 hover-cursor-border-width = 1
-hover-cursor-border-alpha = 0.25
+hover-cursor-border-alpha= 0.4
 
 # Focus: Qt activeFocus. Mirror the hover-cursor values by default so
 # mouse hover, keyboard cursor, and tab focus all read as the same state
 # — themes that want focus to stand out override these four lines.
-focus-color        = "#d6cdb8"
+focus-color        = "#e4e0d8"
 focus-fill-alpha   = 0.08
-focus-border       = "#eadfc4"
+focus-border       = "#e4e0d8"
 focus-border-width = 1
-focus-border-alpha = 0.8
+focus-border-alpha       = 0.4
 
 # Selected: persistent chosen/current state.
-selected-color        = "#eadfc4"
-selected-fill-alpha   = 0.18
-selected-border       = "#eadfc4"
-selected-border-width = 1
-selected-border-alpha = 0.6
+selected-color           = "#e4e0d8"
+selected-fill-alpha      = 0.14
+selected-border       = "#e4e0d8"
+selected-border-width = 0
+selected-border-alpha = 1.0
 
 # Momentary fills.
 pressed-fill-alpha   = 0.22
 selection-fill-alpha = 0.35
+
+# Off unless set: a held button's own border, a text field's border, and a fill
+# for fields and for buttons in each state (normal, hover-cursor, focus,
+# selected, pressed), in place of the ones above. A fill is a color or a
+# gradient, as in [menu].
+# pressed-border    = "bevel(#808080 #ffffff)"
+# field-border      = "bevel(#808080 #ffffff)"
+# field-focus-border = "#e4e0d8"
+# field-background  = "#ffffff"
+# normal-background = "#ffffff #dddddd 90deg"
 
 [spacing]
 # `scale` multiplies shared margins, gaps, padding, controls, and panel
@@ -104,6 +128,10 @@ scale-with-font = true
 # heading ≈ base * 1.333). The shell only floors this at 1px; increase it
 # as much as you want.
 base-size = 12
+# The shell's own lettering, from a font in the theme's fonts folder. Without a
+# file, one that is installed.
+# family = "Chicago"
+# file   = "Chicago.ttf"
 # Per-token overrides, in px. Uncomment any to pin a specific size without
 # affecting the rest of the scale. Useful for stylistic emphasis (a
 # minimalist theme that wants a bigger heading without scaling everything).
@@ -121,70 +149,100 @@ base-size = 12
 
 [popups]
 # Shared by every bar flyout (dropdowns, OSD, popup cards).
+# background also accepts a gradient on panels, popup cards and menus, as in
+# [menu]; dropdown lists use its first color.
+# Optional outer shadows (off by default). The same keys work in [menu],
+# [notifications], [tooltip], [polkit], and [lock], but never on [bar].
+# Sizes are logical pixels, independent of the font/spacing scale.
+# Alpha: 0..1; blur: 0..128; spread: -64..64; offsets: -128..128.
+# shadow-color    = "#000000"
+# shadow-alpha    = 0.35
+# shadow-blur     = 24
+# shadow-spread   = 0
+# shadow-offset-x = 0
+# shadow-offset-y = 6
 # Border accepts either a solid color or a Hyprland-style gradient. Border
 # widths accept one CSS-style scalar/list: N, "Y X", "T X B", or "T R B L";
 # individual border-width-top/right/bottom/left keys override the list.
-background       = "#0b0b0a"
-background-alpha = 0.92
-text             = "#d6cdb8"
-border           = "hyprland.active-border"
-border-alpha     = 1.0
+background               = "#1b1b1b"
+background-alpha = 1.0
+text             = "#e4e0d8"
+border                   = "#e4e0d8"
+border-alpha             = 0.14
 # border-width     = 2
+# Lines over the background, "stripes(color color [px])", in hex. [bar], [menu],
+# [notifications] and [polkit] take them too.
+# background-texture = "stripes(#ffffff #eeeeee 2)"
+
+[dock]
+# The shelf behind a glassy dock, its icons, and an icon for the apps button.
+# Off unless set.
+# background-texture = "stripes(#ffffff #eeeeee 2)"
+# background-alpha   = 0.75
+# border             = "#8a8a8a"
+# border-width       = 1
+# icon-size          = 56
+# apps-icon          = "apps"
 
 [tooltip]
 # Hover tooltips across the bar, panels, and buttons. background-alpha of
 # 0.97 mirrors the legacy hard-coded tooltip opacity.
-background       = "#0b0b0a"
+background       = "#101010"
 background-alpha = 0.97
-text             = "#d6cdb8"
-border           = "hyprland.active-border-foreground"
-border-alpha     = 1.0
+text             = "#e4e0d8"
+border                   = "#e4e0d8"
+border-alpha             = 0.14
 
 [notifications]
-background       = "#0b0b0a"
-background-alpha = 0.92
-text             = "#d6cdb8"
+background               = "#1b1b1b"
+background-alpha = 1.0
+text             = "#e4e0d8"
 # Conventionally matches the Hyprland active-window border. Border accepts
 # either a solid color or the full active-border gradient.
-border           = "hyprland.active-border"
-border-alpha     = 1.0
+border                   = "#e4e0d8"
+border-alpha             = 0.14
 # border-width     = 2
-countdown        = "#eadfc4"
+countdown        = "#e4e0d8"
+# background-texture = "stripes(#ffffff #eeeeee 2)"
 
 [launcher]
 # Same six tokens as [menu], applied to the launcher overlay. Alpha
 # companions go from 0 (invisible) to 1 (opaque). scrim is the full-screen
 # dim layer behind the card; background is the card itself. Defaults
 # mirror [menu] with the card at 0.95 to preserve the legacy translucency.
-background                = "#0b0b0a"
-background-alpha          = 0.9
-text                      = "#d6cdb8"
-border                    = "hyprland.active-border-foreground"
-border-alpha              = 1.0
-scrim                     = "#0b0b0a"
-scrim-alpha               = 0.55
-selected-background       = "#eadfc4"
-selected-background-alpha = 1.0
-selected-text             = "#0b0b0a"
+background                = "#101010"
+background-alpha         = 1.0
+text                      = "#e4e0d8"
+border                   = "#e4e0d8"
+border-alpha             = 0.14
+scrim                     = "#101010"
+scrim-alpha               = 0.5
+selected-background      = "#e4e0d8"
+selected-background-alpha= 1.0
+selected-text            = "#121212"
 selected-border           = "hyprland.active-border-foreground"
-selected-border-alpha     = 1.0
+selected-border-alpha    = 0.0
 
 [menu]
 # Cards, rows, and selected-row treatment. Alpha companions (where present)
 # go from 0 (invisible) to 1 (opaque). scrim is the full-screen dim layer
-# behind the card. Clipboard and emojis inherit these tokens.
-background                = "#0b0b0a"
-background-alpha          = 0.9
-text                      = "#d6cdb8"
-border                    = "hyprland.active-border-foreground"
-border-alpha              = 1.0
-scrim                     = "#0b0b0a"
-scrim-alpha               = 0.55
-selected-background       = "#eadfc4"
-selected-background-alpha = 1.0
-selected-text             = "#0b0b0a"
+# behind the card. The app grid, clipboard, emojis, and reminders inherit these tokens.
+# background and selected-background accept either a solid color or a
+# space-separated 2–10 stop gradient followed by an optional angle, using the
+# same syntax as shell borders: "#111111 #333333 45deg".
+background                = "#101010"
+background-alpha          = 1.0
+text                      = "#e4e0d8"
+border                   = "#e4e0d8"
+border-alpha             = 0.14
+scrim                     = "#101010"
+scrim-alpha               = 0.5
+selected-background      = "#e4e0d8"
+selected-background-alpha= 1.0
+selected-text            = "#121212"
 selected-border           = "hyprland.active-border-foreground"
-selected-border-alpha     = 1.0
+selected-border-alpha    = 0.0
+# background-texture = "stripes(#ffffff #eeeeee 2)"
 
 [polkit]
 # Polkit authentication prompt (sudo/password dialogs). scrim is the
@@ -192,17 +250,18 @@ selected-border-alpha     = 1.0
 # text-error tints the lock icon, password text, and placeholder when
 # authentication fails. border-alpha applies to both border and
 # border-error (the two states are mutually exclusive in time).
-background       = "#0b0b0a"
+background       = "#101010"
 background-alpha = 1.0
-text             = "#d6cdb8"
-text-error       = "#cf7a6e"
-border           = "hyprland.active-border"
-border-error     = "#cf7a6e"
-border-alpha     = 1.0
-scrim            = "#0b0b0a"
+text             = "#e4e0d8"
+text-error       = "#d9452f"
+border                   = "#e4e0d8"
+border-error     = "#d9452f"
+border-alpha             = 0.14
+scrim            = "#101010"
 scrim-alpha      = 0.5
 # accent is the lock-icon glyph color + text-selection tint.
-accent           = "#eadfc4"
+accent           = "#e4e0d8"
+# background-texture = "stripes(#ffffff #eeeeee 2)"
 
 [lock]
 # Lock screen password input. background/background-alpha control the
@@ -210,17 +269,17 @@ accent           = "#eadfc4"
 # through idle, typing/authenticating, and wrong-password states.
 # border-alpha applies to all three border states (they are mutually
 # exclusive in time).
-background       = "#0b0b0a"
-background-alpha = 0.78
-text             = "#d6cdb8"
-placeholder      = "#8f897a"
-text-error       = "#cf7a6e"
+background       = "#101010"
+background-alpha = 0.8
+text             = "#e4e0d8"
+placeholder      = "#98958e"
+text-error       = "#d9452f"
 border           = "hyprland.active-border"
 border-active    = "hyprland.active-border"
-border-error     = "#cf7a6e"
+border-error     = "#d9452f"
 border-alpha     = 1.0
 # selection is the text-selection tint inside the input field.
-selection        = "#eadfc4"
+selection        = "#e4e0d8"
 selection-alpha  = 0.45
 
 [image-picker]
@@ -228,8 +287,8 @@ selection-alpha  = 0.45
 # surface or backdrop wash. Per-slice dim overlays and text outlines
 # track the foundational background color directly.
 # unselected-border-alpha softens carousel slices that aren't selected.
-text                    = "#d6cdb8"
-selected-border         = "#eadfc4"
+text                    = "#e4e0d8"
+selected-border         = "#e4e0d8"
 selected-border-alpha   = 1.0
-unselected-border       = "#d6cdb8"
+unselected-border       = "#e4e0d8"
 unselected-border-alpha = 0.28

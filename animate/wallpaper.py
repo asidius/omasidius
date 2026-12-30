@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Render the wallpaper's intro (plays once) and loop from originals/.
+
+The intro ends on the still, and the loop starts on it, so neither hand-over jumps.
+Usage: python3 animate/wallpaper.py   (needs numpy, OpenCV and ffmpeg)"""
+import math, subprocess
+from pathlib import Path
+import cv2, numpy as np
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent / "backgrounds"
+W, H, FPS, INTRO, LOOP = 1920, 1080, 24, 5.0, 8.0
+TAU = 2 * math.pi
+
+def load(name, flags=cv2.IMREAD_COLOR):
+    img = cv2.imread(str(HERE / "originals" / name), flags)
+    return cv2.resize(img, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32)
+
+still = load("solitude.jpg")
+cut = load("cutout.png", cv2.IMREAD_UNCHANGED)
+alpha = cut[..., 3:] / 255
+yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+
+def ramp(x):
+    x = np.clip(x, 0, 1)
+    return x * x * (3 - 2 * x)
+
+def petals():
+    """Loose petals cut from the terminal art: small red blobs on their own."""
+    art = cv2.imread(str(HERE / "originals/terminal.png"), cv2.IMREAD_UNCHANGED)
+    n, labels, stats, _ = cv2.connectedComponentsWithStats((art[..., 3] > 40).astype(np.uint8))
+    out = []
+    for i in range(1, n):
+        x, y, w, h, area = stats[i]
+        if 250 < area < 6000 and w < 110 and h < 110 and y > 1200:
+            p = art[y:y+h, x:x+w].copy()
+            p[labels[y:y+h, x:x+w] != i] = 0
+            if p[..., 2][p[..., 3] > 128].mean() > p[..., 1][p[..., 3] > 128].mean() + 40:
+                out.append(cv2.copyMakeBorder(p, 8, 8, 8, 8, cv2.BORDER_CONSTANT))
+    assert out, "no petals found"
+    return out
+
+PETALS = petals()
+rng = np.random.default_rng(5)
+FLAKES = [(int(rng.integers(len(PETALS))), rng.uniform(380, 1700), rng.uniform(0, H + 160),
+           int(rng.integers(1, 2 + 1)), rng.uniform(25, 70), rng.uniform(0, TAU),
+           int(rng.choice([-1, 1])), rng.uniform(.45, .9)) for _ in range(26)]
+
+def drift(img, t, power):
+    for k, x, y, falls, sway, ph, spin, size in FLAKES:
+        u = t / LOOP
+        py = (y + (H + 160) * falls * u) % (H + 160) - 80
+        px = x + sway * math.sin(TAU * u + ph) - sway * math.sin(ph)
+        p = PETALS[k]
+        h, w = p.shape[:2]
+        side = int(math.hypot(w, h) * size) + 2
+        m = cv2.getRotationMatrix2D((w / 2, h / 2), math.degrees(ph) + 360 * spin * u, size)
+        m[:, 2] += (side / 2 - w / 2, side / 2 - h / 2)
+        p = cv2.warpAffine(p, m, (side, side), flags=cv2.INTER_LINEAR).astype(np.float32)
+        x0, y0 = int(px) - side // 2, int(py) - side // 2
+        ax, ay, bx, by = max(x0, 0), max(y0, 0), min(x0 + side, W), min(y0 + side, H)
+        if ax < bx and ay < by:
+            s = p[ay-y0:by-y0, ax-x0:bx-x0]
+            a = s[..., 3:] / 255 * .85 * power
+            img[ay:by, ax:bx] = img[ay:by, ax:bx] * (1 - a) + s[..., :3] * a
+
+# Red pixels (the lilies) breathe; the pale outline lettering catches a passing light.
+b, g, r = still[..., 0], still[..., 1], still[..., 2]
+RED = ramp((r - np.maximum(g, b) - 45) / 60)[..., None]
+text = ((np.minimum(np.minimum(b, g), r) > 70) & (alpha[..., 0] < .2)).astype(np.float32)
+TEXT = cv2.GaussianBlur(text, (0, 0), .8)[..., None]
+# The top right lilies are clear of the lettering, so they can sway.
+FLOWERS = ramp((xx - 1215) / 60) * ramp((1560 - xx) / 60) * ramp((200 - yy) / 90)
+
+def loop_frame(t):
+    u = t / LOOP
+    s = math.sin(TAU * u)
+    moved = cv2.remap(still, xx + 5 * s * FLOWERS, yy + 2 * s * FLOWERS, cv2.INTER_LINEAR,
+                      borderMode=cv2.BORDER_REFLECT)
+    moved = moved * (1 + .14 * (1 - math.cos(TAU * 2 * u)) / 2 * RED)
+    band = np.exp(-(((xx + yy * .35) - (-600 + 3400 * u)) / 110) ** 2)[..., None]
+    moved += 130 * band * TEXT
+    drift(moved, t, 1)
+    return np.clip(moved, 0, 255).astype(np.uint8)
+
+BG = np.median(still[300:700, 20:300], axis=(0, 1))
+GIRL = cut[..., :3] * alpha + BG * (1 - alpha)
+# corners, title block and status lines
+HUD = np.zeros((H, W), np.float32)
+for x0, y0, x1, y1 in ((0, 0, 420, 250), (1700, 0, W, 370), (0, 920, 320, H), (640, 990, 930, H),
+                       (0, 480, 80, 610), (1840, 480, W, 940), (1780, 920, W, H)):
+    HUD[y0:y1, x0:x1] = 1
+# only the pale marks themselves, so no box shows against the plain backdrop
+HUD = (HUD * ramp((still.min(axis=2) - BG.max() - 12) / 25))[..., None]
+BLOOM = np.hypot(xx - 1205, yy - 390)
+
+def intro_frame(t):
+    img = np.empty_like(still)
+    img[:] = BG
+    # 1. the frame lines flicker on
+    hud = ramp(t / .9) * (1 if t > .9 else .75 + .25 * math.sin(t * 40))
+    img += (still - img) * HUD * hud
+    # 2. she blooms outwards from her face
+    bloom = ramp((1300 * ramp((t - .5) / 2.1) - BLOOM) / 160)[..., None] * alpha * ramp((t - .5) / .5)
+    img += (GIRL - img) * bloom
+    # 3. the lettering is wiped in, left to right, with a red leading edge
+    edge = -200 + (W + 600) * ramp((t - 2.3) / 2.2)
+    wipe = ramp((edge - xx) / 140)[..., None]
+    img += (still - img) * wipe
+    if 2.3 < t < 4.5:
+        line = np.exp(-((xx - edge + 70) / 5) ** 2)[..., None]
+        img += (np.float32((47, 69, 217)) - img) * line * .8
+    if t > 4.4:
+        k = ramp((t - 4.4) / (INTRO - 4.4 - 1 / FPS))
+        img += (loop_frame(0).astype(np.float32) - img) * k
+    return np.clip(img, 0, 255).astype(np.uint8)
+
+def encode(path, frames):
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}",
+        "-r", str(FPS), "-i", "-", "-c:v", "libx265", "-preset", "medium", "-crf", "25", "-pix_fmt", "yuv420p",
+        "-tag:v", "hvc1", "-x265-params", "log-level=error", "-an", str(path)], stdin=subprocess.PIPE)
+    for f in frames:
+        p.stdin.write(f.tobytes())
+    p.stdin.close()
+    assert p.wait() == 0
+
+if __name__ == "__main__":
+    for d in ("intros", "loops"):
+        (ROOT / d).mkdir(parents=True, exist_ok=True)
+    encode(ROOT / "intros/solitude.mp4", (intro_frame(i / FPS) for i in range(int(INTRO * FPS))))
+    encode(ROOT / "loops/solitude.mp4", (loop_frame(i / FPS) for i in range(int(LOOP * FPS))))
+    cv2.imwrite(str(ROOT / "solitude.jpg"), loop_frame(0), [cv2.IMWRITE_JPEG_QUALITY, 95])

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "omasidius.workspaces",
+  "name": "Workspaces (Omasidius)",
+  "version": "1.0.0",
+  "author": "Omasidius",
+  "description": "Workspaces in Japanese numerals",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Widget.qml"
+  },
+  "barWidget": {
+    "displayName": "Workspaces (Omasidius)",
+    "category": "Compositor",
+    "allowMultiple": false,
+    "defaultSection": "left"
+  }
+}
