@@ -22,7 +22,7 @@ rm -rf ~/omasidius && git clone https://github.com/asidius/omasidius ~/omasidius
 
 | Part | What it gets |
 |---|---|
-| Wallpaper | A 5 second intro, then an 8 second loop (petals, dust, glowing lilies, small frame details) |
+| Wallpaper | A 6 second intro, then an 8 second loop (petals, dust, glowing lilies, small frame details) |
 | Windows | 1px paper border, 3px corners, no blur or shadow |
 | Bar | Workspaces in Japanese numerals, current one in red |
 | Menus, notifications, lock screen, btop | Dossier palette |

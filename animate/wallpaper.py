@@ -9,7 +9,7 @@ import cv2, numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent / "backgrounds"
-W, H, FPS, INTRO, LOOP = 1920, 1080, 24, 5.0, 8.0
+W, H, FPS, INTRO, LOOP = 1920, 1080, 24, 6.0, 8.0
 TAU = 2 * math.pi
 
 def load(name, flags=cv2.IMREAD_COLOR):
@@ -131,12 +131,26 @@ BG = np.median(still[300:700, 20:300], axis=(0, 1))
 GIRL = cut[..., :3] * alpha + BG * (1 - alpha)
 # corners, title block and status lines
 HUD = np.zeros((H, W), np.float32)
-for x0, y0, x1, y1 in ((0, 0, 420, 250), (1700, 0, W, 370), (0, 920, 320, H), (640, 990, 930, H),
+for x0, y0, x1, y1 in ((0, 0, 420, 250), (1700, 0, W, 370), (0, 920, 320, H),
                        (0, 480, 80, 610), (1840, 480, W, 940), (1780, 920, W, H)):
     HUD[y0:y1, x0:x1] = 1
 # only the pale marks themselves, so no box shows against the plain backdrop
 HUD = (HUD * ramp((still.min(axis=2) - BG.max() - 12) / 25))[..., None]
-BLOOM = np.hypot(xx - 1205, yy - 390)
+
+# She is drawn the way the art was made: pencil lines, then shading, then colour.
+grey = cv2.cvtColor(cut[..., :3], cv2.COLOR_BGR2GRAY)
+ink = np.clip((cv2.GaussianBlur(grey, (0, 0), 2.2) - grey - 3.5) / 14, 0, 1)
+rim = cv2.morphologyEx(cut[..., 3], cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8)) / 255
+ink = (np.clip(ink + rim * .6, 0, 1) * alpha[..., 0])[..., None]
+SKETCH = BG + (np.float32((216, 224, 228)) - BG) * ink * .85
+SHADED = np.repeat(grey[..., None], 3, axis=2) * alpha + BG * (1 - alpha)
+# a soft, uneven front, like a wash spreading through paper
+noise = cv2.resize(np.random.default_rng(3).random((27, 48)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)
+ORDER = yy / H + .22 * (noise - .5)          # strokes: top to bottom
+SPREAD = np.hypot(xx - 1205, yy - 390) / 900 + .3 * (noise - .5)  # colour: out from her face
+
+def front(order, k, soft):
+    return ramp((-.2 + 1.45 * k - order) / soft)[..., None]
 
 CRIMSON = np.median(still[(RED[..., 0] > .9) & (still[..., 2] > 120)], axis=0).astype(np.float32)
 
@@ -146,19 +160,20 @@ def intro_frame(t):
     # 1. the frame lines flicker on
     hud = ramp(t / .9) * (1 if t > .9 else .75 + .25 * math.sin(t * 40))
     img += (still - img) * HUD * hud
-    # 2. she blooms outwards from her face
-    bloom = ramp((1300 * ramp((t - .5) / 2.1) - BLOOM) / 160)[..., None] * alpha * ramp((t - .5) / .5)
-    img += (GIRL - img) * bloom
-    # 3. the lettering is wiped in, left to right, with a red leading edge
-    edge = -200 + (W + 600) * ramp((t - 2.3) / 2.2)
+    # 2. she is sketched, shaded, then the colour soaks in
+    img += (SKETCH - img) * front(ORDER, ramp((t - .5) / 1.8), .1) * alpha
+    img += (SHADED - img) * ramp((t - 1.9) / 1.2) * alpha  # evenly, so nothing blotches her face
+    img += (GIRL - img) * front(SPREAD, ramp((t - 2.9) / 1.4), .25) * alpha
+    # 3. the lettering is wiped in, left to right, with a crimson leading edge
+    edge = -200 + (W + 600) * ramp((t - 3.8) / 1.7)
     wipe = ramp((edge - xx) / 140)[..., None]
     img += (still - img) * wipe
-    if 2.3 < t < 4.5:
+    if 3.8 < t < 5.5:
         line = np.exp(-((xx - edge + 70) / 5) ** 2)[..., None]
         glow = np.exp(-((xx - edge + 70) / 28) ** 2)[..., None]
         img += (CRIMSON - img) * np.clip(line * .9 + glow * .28, 0, 1)
-    if t > 4.4:
-        k = ramp((t - 4.4) / (INTRO - 4.4 - 1 / FPS))
+    if t > 5.4:
+        k = ramp((t - 5.4) / (INTRO - 5.4 - 1 / FPS))
         img += (loop_frame(0).astype(np.float32) - img) * k
     return np.clip(img, 0, 255).astype(np.uint8)
 
