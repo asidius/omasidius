@@ -3,7 +3,8 @@
   "logo": {
     "type": "auto",
     "source": "~/.config/fastfetch/omasidius.png",
-    "width": 38,
+    "width": 32,
+    "height": 16,
     "padding": {
       "top": 1,
       "left": 2,
