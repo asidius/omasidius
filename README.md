@@ -129,3 +129,7 @@ cd /etc/chromium/policies && sudo rm managed && sudo mv omarchy-managed managed
 ## Credits
 
 Icon glyphs: Simple Icons (CC0), Material Design Icons (Apache 2.0).
+
+## Japanese workspace numbers
+
+`bash workspaces.sh` shows 一 to 十 on the bar, the current one in the accent colour, and a gamepad for gaming (workspace 1 on DP-3; `bash workspaces.sh <number> <monitor>` changes it). Undo with `omarchy plugin remove $USER.workspaces`.
