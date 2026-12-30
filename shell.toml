@@ -264,6 +264,8 @@ accent           = "#e4e0d8"
 # background-texture = "stripes(#ffffff #eeeeee 2)"
 
 [lock]
+layout           = "clock"
+blur             = false
 # Lock screen password input. background/background-alpha control the
 # centered input field card; border/border-active/border-error cycle
 # through idle, typing/authenticating, and wrong-password states.
