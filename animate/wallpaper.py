@@ -46,6 +46,9 @@ FLAKES = [(int(rng.integers(len(PETALS))), rng.uniform(380, 1700), rng.uniform(0
            int(rng.integers(1, 2 + 1)), rng.uniform(25, 70), rng.uniform(0, TAU),
            int(rng.choice([-1, 1])), rng.uniform(.45, .9)) for _ in range(26)]
 
+# petals fade out before they can cross her face
+FACE = ramp((np.hypot((xx - 1220) / 120, (yy - 385) / 140) - 1) / .5)[..., None]
+
 def drift(img, t, power):
     for k, x, y, falls, sway, ph, spin, size in FLAKES:
         u = t / LOOP
@@ -61,7 +64,7 @@ def drift(img, t, power):
         ax, ay, bx, by = max(x0, 0), max(y0, 0), min(x0 + side, W), min(y0 + side, H)
         if ax < bx and ay < by:
             s = p[ay-y0:by-y0, ax-x0:bx-x0]
-            a = s[..., 3:] / 255 * .85 * power
+            a = s[..., 3:] / 255 * .85 * power * FACE[ay:by, ax:bx]
             img[ay:by, ax:bx] = img[ay:by, ax:bx] * (1 - a) + s[..., :3] * a
 
 # Red pixels (the lilies) breathe; the pale outline lettering catches a passing light.

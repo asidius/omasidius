@@ -34,6 +34,7 @@ def frame(t):
     dx = 13 * free * (np.sin(wave + yy / 210) - np.sin(yy / 210))
     dy = 5 * free * (np.sin(wave + xx / 260) - np.sin(xx / 260))
     img = shrink(cv2.remap(pre, xx + dx, yy + dy, cv2.INTER_LINEAR))
+    face = shrink(np.clip((np.hypot((xx - 1085) / 190, (yy - 720) / 240) - 1) / .4, 0, 1))[..., None]
     h, w = img.shape[:2]
     rng = np.random.default_rng(9)
     for _ in range(12):
@@ -44,7 +45,7 @@ def frame(t):
         angle = math.degrees(ph + wave)
         petal = np.zeros_like(img)
         cv2.ellipse(petal, (int(cx * 8), int(cy * 8)), (56, 22), angle, 0, 360, (70, 48, 200, 255), -1, cv2.LINE_AA, 3)
-        a = petal[..., 3:] / 255 * min(1, 4 * math.sin(math.pi * u))
+        a = petal[..., 3:] / 255 * min(1, 4 * math.sin(math.pi * u)) * face
         img = img * (1 - a) + petal * a
     out = img.copy()
     out[..., :3] = np.clip(out[..., :3] * 255 / np.maximum(out[..., 3:], 1), 0, 255)
