@@ -44,8 +44,7 @@ def tile(inner):
     shape = f'<rect x="28" y="28" width="456" height="456" rx="36" fill="{TILE}" stroke="{LINE}" stroke-width="12"/>'
     return ('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
             'width="512" height="512" viewBox="0 0 512 512">'
-            f"{shape}{inner}</svg>
-")
+            f"{shape}{inner}</svg>\n")
 
 
 def glyph(key):
