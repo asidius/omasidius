@@ -9,7 +9,7 @@ import cv2, numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent / "backgrounds"
-W, H, FPS, INTRO, LOOP = 1920, 1080, 24, 6.0, 8.0
+W, H, FPS, INTRO, LOOP = 1920, 1080, 60, 6.5, 8.0
 TAU = 2 * math.pi
 
 def load(name, flags=cv2.IMREAD_COLOR):
@@ -138,44 +138,45 @@ for x0, y0, x1, y1 in ((0, 0, 420, 250), (1700, 0, W, 370), (0, 920, 320, H),
 HUD = (HUD * ramp((still.min(axis=2) - BG.max() - 12) / 25))[..., None]
 
 # She is drawn the way the art was made: pencil lines, then shading, then colour.
+# The stages overlap and every edge is wide, so it reads as one continuous bloom.
 grey = cv2.cvtColor(cut[..., :3], cv2.COLOR_BGR2GRAY)
-ink = np.clip((cv2.GaussianBlur(grey, (0, 0), 2.2) - grey - 3.5) / 14, 0, 1)
+ink = np.clip((cv2.GaussianBlur(grey, (0, 0), 2.0) - grey - 4) / 22, 0, 1)
 rim = cv2.morphologyEx(cut[..., 3], cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8)) / 255
-ink = (np.clip(ink + rim * .6, 0, 1) * alpha[..., 0])[..., None]
-SKETCH = BG + (np.float32((216, 224, 228)) - BG) * ink * .85
+ink = cv2.GaussianBlur(np.clip(ink + rim * .35, 0, 1) * alpha[..., 0], (0, 0), .6)[..., None]
+SKETCH = BG + (np.float32((200, 207, 212)) - BG) * ink * .8
 SHADED = np.repeat(grey[..., None], 3, axis=2) * alpha + BG * (1 - alpha)
-# a soft, uneven front, like a wash spreading through paper
-noise = cv2.resize(np.random.default_rng(3).random((27, 48)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)
-ORDER = yy / H + .22 * (noise - .5)          # strokes: top to bottom
-SPREAD = np.hypot(xx - 1205, yy - 390) / 900 + .3 * (noise - .5)  # colour: out from her face
+noise = cv2.resize(np.random.default_rng(3).random((9, 16)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)
+SPREAD = np.clip(np.hypot(xx - 1205, yy - 390) / 900 + .1 * (noise - .5), 0, 1.1)  # out from her face
 
-def front(order, k, soft):
-    return ramp((-.2 + 1.45 * k - order) / soft)[..., None]
+def ease(t, start, end):
+    x = min(max((t - start) / (end - start), 0), 1)
+    return x * x * x * (x * (6 * x - 15) + 10)
+
+def front(k, soft):
+    return ramp((k * (1.1 + soft) - SPREAD) / soft)[..., None]
 
 CRIMSON = np.median(still[(RED[..., 0] > .9) & (still[..., 2] > 120)], axis=0).astype(np.float32)
+END = loop_frame(0).astype(np.float32)
+# breaks up 8 bit banding in the slow fades
+GRAIN = np.random.default_rng(9).random((H, W, 1)).astype(np.float32) - .5
 
 def intro_frame(t):
     img = np.empty_like(still)
     img[:] = BG
-    # 1. the frame lines flicker on
-    hud = ramp(t / .9) * (1 if t > .9 else .75 + .25 * math.sin(t * 40))
-    img += (still - img) * HUD * hud
-    # 2. she is sketched, shaded, then the colour soaks in
-    img += (SKETCH - img) * front(ORDER, ramp((t - .5) / 1.8), .1) * alpha
-    img += (SHADED - img) * ramp((t - 1.9) / 1.2) * alpha  # evenly, so nothing blotches her face
-    img += (GIRL - img) * front(SPREAD, ramp((t - 2.9) / 1.4), .25) * alpha
-    # 3. the lettering is wiped in, left to right, with a crimson leading edge
-    edge = -200 + (W + 600) * ramp((t - 3.8) / 1.7)
-    wipe = ramp((edge - xx) / 140)[..., None]
-    img += (still - img) * wipe
-    if 3.8 < t < 5.5:
-        line = np.exp(-((xx - edge + 70) / 5) ** 2)[..., None]
-        glow = np.exp(-((xx - edge + 70) / 28) ** 2)[..., None]
-        img += (CRIMSON - img) * np.clip(line * .9 + glow * .28, 0, 1)
-    if t > 5.4:
-        k = ramp((t - 5.4) / (INTRO - 5.4 - 1 / FPS))
-        img += (loop_frame(0).astype(np.float32) - img) * k
-    return np.clip(img, 0, 255).astype(np.uint8)
+    img += (still - img) * HUD * ease(t, 0, 1.4)
+    img += (SKETCH - img) * front(ease(t, .2, 2.8), .55) * alpha
+    img += (SHADED - img) * front(ease(t, 1.3, 3.9), .65) * alpha
+    img += (GIRL - img) * front(ease(t, 2.4, 5.0), .7) * alpha
+    # the lettering follows the colour in, under a faint crimson light
+    p = ease(t, 3.3, 5.6)
+    edge = -300 + (W + 900) * p
+    img += (still - img) * ramp((edge - xx) / 520)[..., None]
+    glow = np.exp(-((xx - edge + 260) / 120) ** 2)[..., None]
+    img += (CRIMSON - img) * glow * .16 * math.sin(math.pi * p)
+    img += (END - img) * ease(t, 4.9, INTRO - 1 / FPS)
+    if t < INTRO - 2 / FPS:
+        img += GRAIN
+    return np.clip(np.rint(img), 0, 255).astype(np.uint8)
 
 def encode(path, frames):
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}",
