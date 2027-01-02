@@ -1,7 +1,0 @@
-#!/bin/bash
-# Omarchy runs this after a theme switch with the theme's folder name. It keeps
-# the icon set and fastfetch art in step with Omasidius.
-if [[ ${1:-} == omasidius ]]; then
-  cp "$HOME/.config/omarchy/themes/omasidius"/omasidius.{png,gif} "$HOME/.config/fastfetch/"
-  omarchy icons set omasidius
-fi

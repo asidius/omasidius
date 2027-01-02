@@ -1,0 +1,39 @@
+#!/bin/bash
+# Omarchy runs this after a theme switch with the theme's folder name. It brings along
+# what Omarchy doesn't theme itself, and puts it back when you leave Omasidius.
+theme="$HOME/.config/omarchy/themes/omasidius"
+saved="$HOME/.local/state/omasidius/icons"
+icons=$(omarchy icons current --id 2>/dev/null)
+
+# Every Discord client with Vencord or Equicord. They reload a changed theme by themselves.
+apps=("$HOME/.config"/{Vencord,vesktop,Equicord,equibop}
+  "$HOME/.var/app/com.discordapp.Discord/config/Vencord"
+  "$HOME/.var/app/dev.vencord.Vesktop/config/vesktop"
+  "$HOME/.var/app/io.github.equicord.equibop/config/equibop")
+
+if [[ ${1:-} == omasidius && -f $theme/vencord.theme.css ]]; then
+  for app in "${apps[@]}"; do
+    [[ -d $app ]] || continue
+    mkdir -p "$app/themes"
+    cp "$theme/vencord.theme.css" "$app/themes/"
+  done
+  if [[ -d $HOME/.config/fastfetch ]]; then
+    cp "$theme"/extras/fastfetch/omasidius.{png,gif} "$HOME/.config/fastfetch/"
+  fi
+  if [[ $icons != omasidius && -d $HOME/.config/omarchy/icons/omasidius ]]; then
+    mkdir -p "${saved%/*}"
+    echo "${icons:-papercraft}" >"$saved"
+    omarchy icons set omasidius
+  fi
+else
+  for app in "${apps[@]}"; do
+    # only ours: a theme manager may have put the next theme's here already
+    if grep -qs "@name Omasidius" "$app/themes/vencord.theme.css"; then
+      rm "$app/themes/vencord.theme.css"
+    fi
+  done
+  if [[ $icons == omasidius ]]; then
+    omarchy icons set "$(cat "$saved" 2>/dev/null || echo papercraft)"
+  fi
+fi
+exit 0

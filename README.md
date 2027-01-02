@@ -2,69 +2,85 @@
 
 # OMASIDIUS
 
-**Solitude.** Near-black, paper white, red spider lilies. The MiniNord / MiniAgent look.
+**Solitude.** Near-black, paper white, red spider lilies.
 
 For [Omarchy 4](https://omarchy.org)
 
-<img src="fastfetch/omasidius.gif" width="320" alt="Animated fastfetch art">
+<img src="extras/fastfetch/omasidius.gif" width="320" alt="Animated fastfetch art">
 
 </div>
 
 ![Preview](preview.png)
 
-## Install or update
+## Install
 
 ```bash
-rm -rf ~/omasidius && git clone https://github.com/asidius/omasidius ~/omasidius && ~/omasidius/install.sh
+omarchy theme install https://github.com/asidius/omasidius.git
 ```
 
-## What you get
+Or press `Super + Space`, choose _Appearance > Theme > Install_ and paste the link.
+
+This gives you the wallpaper with its intro and loop, the bar, menus, notifications, lock screen, terminal, btop and boot screens.
+
+## Full setup
+
+Omarchy doesn't let an installed theme touch Discord, icons or window corners. One more command does:
+
+```bash
+~/.config/omarchy/themes/omasidius/install.sh
+```
 
 | Part | What it gets |
 |---|---|
-| Wallpaper | A 6.5 second intro, then an 8 second loop (petals, dust, glowing lilies, small frame details) |
+| Discord | Matching theme, switched on for you |
 | Windows | 1px paper border, 3px corners, no blur or shadow |
+| Icons | One matching set for the dock and launcher |
 | Bar | Workspaces in Japanese numerals, current one in red |
-| Menus, notifications, lock screen, btop | Dossier palette |
-| Dock and launcher | Matching icons |
 | fastfetch | Animated art in kitty |
+| Helium | Keeps its own colours (asks for your password once) |
 
-## Controls
+Run it again after installing new apps, and they get icons too.
+
+**Update:** run both commands again.
+
+**Remove:** `~/.config/omarchy/themes/omasidius/install.sh --remove`
+
+## Discord
+
+You need [Vencord](https://vencord.dev), [Vesktop](https://vesktop.dev) or Equicord. The setup finds them, Flatpak versions included.
+
+1. Run the full setup above.
+2. Quit Discord from the tray and open it again. Keep Discord in dark mode.
+
+It follows your system: the Discord theme leaves when you switch to another Omarchy theme and returns with Omasidius.
+
+**Without the setup, or on another system:** in Discord's Settings > Vencord > Themes > Online Themes, paste:
+
+```
+https://raw.githubusercontent.com/asidius/omasidius/main/vencord.theme.css
+```
+
+Use one way, not both, and turn other Discord themes off. To make her fainter or stronger behind messages, change `--oma-her-chat` near the top of the file.
+
+If you use [Theme Hook Manager](https://github.com/OldJobobo/theme-hook-plugin-manager), it picks up `vencord.theme.css` too.
+
+## Wallpaper controls
 
 | I want to | Do this |
 |---|---|
 | Intro off or on | `omarchy theme bg intro toggle` |
 | Loop off / default | `omarchy theme bg loops off` / `auto` |
-| Icons for new apps | `~/omasidius/install.sh` |
 
-## Remove the extras
+The loop is 30 fps H.264, and Omarchy stops it on battery.
 
-```bash
-rm ~/.config/omarchy/hooks/theme-set.d/omasidius
-omarchy icons set papercraft
-omarchy dock background auto
-# only if the installer added its own workspaces widget
-omarchy plugin enable omarchy.workspaces
-omarchy plugin disable omasidius.workspaces
-# browser theme colours
-cd /etc/chromium/policies && sudo rm managed && sudo mv omarchy-managed managed
-```
+## On Windows
 
-Your earlier fastfetch config is in `~/.config/fastfetch/` with a `.bak` ending.
+See [`windows/`](windows/README.md).
 
 ## Rebuild the art
 
-`python3 animate/wallpaper.py` and `python3 animate/fastfetch.py` (numpy, OpenCV, ffmpeg).
+The scripts in `extras/animate/` redraw everything from `originals/`: `wallpaper.py`, `fastfetch.py`, `splash.py` and `discord.py` (numpy, OpenCV, ffmpeg).
 
 ## Credits
 
-Icon glyphs: Simple Icons (CC0), Material Design Icons (Apache 2.0).
-
-## Boot, login and shutdown
-
-`splash/unlock.png` and `splash/shutdown.png` put her on the boot unlock, login and shutdown screens. Omarchy applies them on theme switch if your user is in `wheel`. Rebuild them with `python3 animate/splash.py`.
-
-## Light on resources
-
-- The loop is 30 fps H.264, and Omarchy stops it on battery. `omarchy theme bg loops off` stops it altogether.
-- No blur or shadows.
+Discord layout: [midnight](https://github.com/refact0r/midnight-discord) by refact0r (MIT). Icon glyphs: Simple Icons (CC0), Material Design Icons (Apache 2.0).

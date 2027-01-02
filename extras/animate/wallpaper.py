@@ -8,7 +8,7 @@ from pathlib import Path
 import cv2, numpy as np
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent / "backgrounds"
+ROOT = HERE.parent.parent / "backgrounds"
 W, H, FPS, INTRO, LOOP = 2560, 1440, 60, 6.5, 8.0
 DW, DH = 1920, 1080  # positions below are in these units, whatever size is rendered
 S = W / DW

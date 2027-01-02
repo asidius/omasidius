@@ -7,7 +7,7 @@ from pathlib import Path
 import cv2, numpy as np
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE.parent / "splash"
+OUT = HERE.parent.parent / "splash"
 
 art = cv2.imread(str(HERE / "originals/cutout.png"), cv2.IMREAD_UNCHANGED)
 ys, xs = np.nonzero(art[..., 3] > 20)
